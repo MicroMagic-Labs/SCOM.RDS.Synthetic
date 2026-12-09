@@ -92,6 +92,10 @@ An expected HTTP response doesn't necessarily mean someone can sign in or launch
 
 Found a bug, spotted something that could be better, or have an idea for a useful addition? We'd love to hear from you. Open a GitHub issue with the MP version, SCOM version and update rollup, target OS, effective workflow configuration, and what you expected versus what actually happened. Please sanitise diagnostics before sharing them and leave out identifying information and secrets.
 
+## Support MicroMagic
+
+If you've found any of the MicroMagic management packs useful and would like to support their continued development, you're more than welcome to [buy me a coffee (or a beer)](https://buymeacoffee.com/micromagic).
+
 ## A note before you deploy
 
 MicroMagic is a community project, shared in the hope that it makes life a little easier for other SCOM administrators. It is independently developed and is not an official Microsoft product or endorsed or supported by Microsoft.
