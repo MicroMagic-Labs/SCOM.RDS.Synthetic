@@ -1,0 +1,2412 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ManagementPack xmlns:xsd="http://www.w3.org/2001/XMLSchema" SchemaVersion="2.0" ContentReadable="true">
+  <Manifest>
+    <Identity>
+      <ID>Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring</ID>
+      <Version>1.1.0.2</Version>
+    </Identity>
+    <Name>Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring</Name>
+    <References>
+      <Reference Alias="Windows">
+        <ID>Microsoft.Windows.Library</ID>
+        <Version>6.1.7221.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="System">
+        <ID>System.Library</ID>
+        <Version>6.1.7221.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="Health">
+        <ID>System.Health.Library</ID>
+        <Version>6.1.7221.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="SC">
+        <ID>Microsoft.SystemCenter.Library</ID>
+        <Version>6.1.7221.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="DW">
+        <ID>Microsoft.SystemCenter.DataWarehouse.Library</ID>
+        <Version>6.1.7221.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="Perf">
+        <ID>System.Performance.Library</ID>
+        <Version>6.1.7221.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="SCIGL">
+        <ID>Microsoft.SystemCenter.InstanceGroup.Library</ID>
+        <Version>6.1.7221.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="RDS">
+        <ID>Microsoft.Windows.Server.2016.RemoteDesktopServices</ID>
+        <Version>10.0.6.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="RDSLibrary">
+        <ID>Microsoft.Windows.Server.RemoteDesktopServices.Library</ID>
+        <Version>10.0.6.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+    </References>
+  </Manifest>
+  <TypeDefinitions>
+    <EntityTypes>
+      <ClassTypes>
+        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Watcher" Accessibility="Public" Abstract="false" Base="Windows!Microsoft.Windows.LocalApplication" Hosted="true" Singleton="false" Extension="false"/>
+        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" Accessibility="Public" Abstract="true" Base="Windows!Microsoft.Windows.LocalApplication" Hosted="true" Singleton="false" Extension="false">
+          <Property ID="EndpointId" Type="string" Key="true" Required="true" MaxLength="512" CaseSensitive="false"/>
+          <Property ID="WatcherName" Type="string" Key="false" Required="true" MaxLength="1024" CaseSensitive="false"/>
+          <Property ID="Kind" Type="string" Key="false" Required="true" MaxLength="1024" CaseSensitive="false"/>
+          <Property ID="Destination" Type="string" Key="false" Required="true" MaxLength="1024" CaseSensitive="false"/>
+          <Property ID="Port" Type="int" Key="false" Required="true"/>
+          <Property ID="Url" Type="string" Key="false" Required="true" MaxLength="1024" CaseSensitive="false"/>
+          <Property ID="ExpectedStatus" Type="string" Key="false" Required="true" MaxLength="1024" CaseSensitive="false"/>
+        </ClassType>
+        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" Accessibility="Public" Abstract="false" Base="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" Hosted="true" Singleton="false" Extension="false"/>
+        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint" Accessibility="Public" Abstract="false" Base="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" Hosted="true" Singleton="false" Extension="false"/>
+        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint" Accessibility="Public" Abstract="false" Base="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" Hosted="true" Singleton="false" Extension="false"/>
+        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Watchers" Accessibility="Public" Abstract="false" Base="SCIGL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false"/>
+        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.SessionHosts" Accessibility="Public" Abstract="false" Base="SCIGL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false"/>
+        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Gateways" Accessibility="Public" Abstract="false" Base="SCIGL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false"/>
+        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.WebAccess" Accessibility="Public" Abstract="false" Base="SCIGL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false"/>
+      </ClassTypes>
+    </EntityTypes>
+    <SecureReferences>
+      <SecureReference ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RunAs.CentralSdk" Accessibility="Public" Context="SC!Microsoft.SystemCenter.AllManagementServersPool"/>
+    </SecureReferences>
+    <ModuleTypes>
+      <DataSourceModuleType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Probe.DataSource" Accessibility="Internal" Batching="false">
+        <Configuration>
+          <xsd:element name="IntervalSeconds" type="xsd:integer"/>
+          <xsd:element name="TimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="NetworkTimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="Kind" type="xsd:string"/>
+          <xsd:element name="Destination" type="xsd:string"/>
+          <xsd:element name="Port" type="xsd:integer"/>
+          <xsd:element name="Url" type="xsd:string"/>
+          <xsd:element name="ExpectedStatus" type="xsd:string"/>
+          <xsd:element name="Watcher" type="xsd:string"/>
+        </Configuration>
+        <OverrideableParameters>
+          <OverrideableParameter ID="IntervalSeconds" Selector="$Config/IntervalSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="TimeoutSeconds" Selector="$Config/TimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="NetworkTimeoutSeconds" Selector="$Config/NetworkTimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="Port" Selector="$Config/Port$" ParameterType="int"/>
+          <OverrideableParameter ID="Destination" Selector="$Config/Destination$" ParameterType="string"/>
+          <OverrideableParameter ID="Url" Selector="$Config/Url$" ParameterType="string"/>
+          <OverrideableParameter ID="ExpectedStatus" Selector="$Config/ExpectedStatus$" ParameterType="string"/>
+        </OverrideableParameters>
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <DataSource ID="Scheduler" TypeID="System!System.SimpleScheduler">
+                <IntervalSeconds>$Config/IntervalSeconds$</IntervalSeconds>
+                <SyncTime/>
+              </DataSource>
+              <ProbeAction ID="Probe" TypeID="Windows!Microsoft.Windows.PowerShellPropertyBagTriggerOnlyProbe">
+                <ScriptName>RDSSynthetic.Probe.ps1</ScriptName>
+                <ScriptBody>param([string]$Kind='RDP',[string]$Destination='localhost',[int]$Port=3389,[string]$Url='-',[string]$ExpectedStatus='200',[int]$NetworkTimeoutSeconds=15,[string]$Watcher=$env:COMPUTERNAME,[switch]$AsPropertyBag)
+$ErrorActionPreference='Stop'
+$source=@'
+using System;
+using System.Net;
+using System.Net.Sockets;
+using System.Net.Security;
+using System.Security.Authentication;
+using System.Security.Cryptography.X509Certificates;
+using System.IO;
+using System.Diagnostics;
+using System.Globalization;
+namespace RdsSyntheticV100 {
+ public class Result {
+  public string Stage="Starting", Reason="", Protocol="", CertificateSubject="", CertificateErrors="", TlsProtocol="";
+  public int Success=0, Tcp=-1, Negotiation=-1, Tls=-1, CertificatePresent=0, CertificateValid=-1, HttpStatus=-1;
+  public long TcpMs=-1, NegotiationMs=-1, TlsMs=-1, HttpMs=-1, TotalMs=-1;
+  public int CertificateDays=-999999;
+  public string CertificateExpiry="";
+ }
+ public static class Probe {
+  static int Remaining(Stopwatch watch,int budget) { long n=budget-watch.ElapsedMilliseconds; if(n&lt;=0) throw new TimeoutException("Transaction deadline exceeded"); return (int)n; }
+  static void Wait(IAsyncResult ar,Stopwatch watch,int budget) { using(var h=ar.AsyncWaitHandle) { if(!h.WaitOne(Remaining(watch,budget))) throw new TimeoutException("Transaction deadline exceeded"); } }
+  static byte[] ReadExact(Stream s,int n,Stopwatch watch,int budget) { byte[] b=new byte[n]; int pos=0; while(pos&lt;n) { s.ReadTimeout=Remaining(watch,budget); int k=s.Read(b,pos,n-pos); if(k==0) throw new EndOfStreamException("Remote endpoint closed connection"); pos+=k; } return b; }
+  static void Cert(Result r,X509Certificate cert,SslPolicyErrors errors) {
+   r.CertificateErrors=errors.ToString(); if(cert==null) return;
+   using(var x=new X509Certificate2(cert)) { r.CertificatePresent=1; r.CertificateSubject=x.Subject; r.CertificateExpiry=x.NotAfter.ToUniversalTime().ToString("o"); r.CertificateDays=(int)Math.Floor((x.NotAfter.ToUniversalTime()-DateTime.UtcNow).TotalDays); r.CertificateValid=(errors==SslPolicyErrors.None &amp;&amp; x.NotBefore.ToUniversalTime()&lt;=DateTime.UtcNow &amp;&amp; x.NotAfter.ToUniversalTime()&gt;DateTime.UtcNow)?1:0; }
+  }
+  public static Result Run(string kind,string host,int port,string url,string codes,int seconds) {
+   var r=new Result(); var total=Stopwatch.StartNew(); int budget=Math.Max(1,Math.Min(seconds,60))*1000;
+   try {
+    if(kind=="RDP") {
+     using(var c=new TcpClient()) {
+      r.Stage="TCP connection"; r.Tcp=0; var sw=Stopwatch.StartNew(); var a=c.BeginConnect(host,port,null,null); Wait(a,total,budget); c.EndConnect(a); r.Tcp=1; r.TcpMs=sw.ElapsedMilliseconds;
+      using(var stream=c.GetStream()) {
+       r.Stage="RDP negotiation"; r.Negotiation=0; sw.Restart();
+       // TPKT + X.224 CR + RDP_NEG_REQ, SSL | HYBRID | HYBRID_EX.
+       byte[] request={3,0,0,19,14,224,0,0,0,0,0,1,0,8,0,11,0,0,0};
+       stream.WriteTimeout=Remaining(total,budget); stream.Write(request,0,request.Length);
+       byte[] header=ReadExact(stream,4,total,budget); int size=(header[2]&lt;&lt;8)|header[3];
+       if(header[0]!=3 || header[1]!=0 || size&lt;11 || size&gt;4096) throw new IOException("Invalid TPKT header");
+       byte[] p=ReadExact(stream,size-4,total,budget);
+       if(p[0]!=p.Length-1 || p[1]!=208 || p.Length&lt;7) throw new IOException("Invalid X.224 Connection Confirm");
+       if(p.Length==7) { r.Protocol="Standard RDP (no TLS negotiation)"; r.Negotiation=1; r.NegotiationMs=sw.ElapsedMilliseconds; r.Tls=0; r.Stage="TLS handshake"; throw new IOException("Server did not negotiate enhanced security"); }
+       if(p.Length!=15 || p[9]!=8 || p[10]!=0) throw new IOException("Invalid RDP negotiation structure");
+       uint selected=BitConverter.ToUInt32(p,11);
+       if(p[7]==3) throw new IOException("RDP negotiation failure code 0x"+selected.ToString("X8"));
+       if(p[7]!=2 || (selected!=0 &amp;&amp; selected!=1 &amp;&amp; selected!=2 &amp;&amp; selected!=8)) throw new IOException("Unexpected RDP negotiation response");
+       r.Negotiation=1; r.NegotiationMs=sw.ElapsedMilliseconds; r.Protocol=selected==1?"TLS":selected==2?"CredSSP (NLA)":selected==8?"CredSSP HYBRID_EX":"Standard RDP";
+       r.Stage="TLS handshake"; r.Tls=0; if(selected==0) throw new IOException("Server selected Standard RDP without TLS");
+       sw.Restart(); using(var ssl=new SslStream(stream,false,(sender,cert,chain,errors)=&gt;{Cert(r,cert,errors);return cert!=null;})) {
+        var t=ssl.BeginAuthenticateAsClient(host,new X509CertificateCollection(),SslProtocols.None,false,null,null); Wait(t,total,budget); ssl.EndAuthenticateAsClient(t); r.Tls=1; r.TlsMs=sw.ElapsedMilliseconds; r.TlsProtocol=ssl.SslProtocol.ToString();
+       }
+      }
+     }
+    } else {
+     r.Stage="HTTPS response"; var sw=Stopwatch.StartNew(); var uri=new Uri(url); if(uri.Scheme!="https" || !String.IsNullOrEmpty(uri.UserInfo)) throw new ArgumentException("HTTPS URI without credentials required");
+     var req=(HttpWebRequest)WebRequest.Create(uri); req.Method="GET"; req.Proxy=null; req.AllowAutoRedirect=false; req.UseDefaultCredentials=false; req.Credentials=null; req.KeepAlive=false; req.Timeout=Remaining(total,budget); req.ReadWriteTimeout=req.Timeout; req.ConnectionGroupName=Guid.NewGuid().ToString();
+     // Request-local callback: no process-wide trust override. Anonymous GET only; cert state monitored separately.
+     req.ServerCertificateValidationCallback=(sender,cert,chain,errors)=&gt;{Cert(r,cert,errors);return cert!=null;};
+     try { using(var resp=(HttpWebResponse)req.GetResponse()) {r.HttpStatus=(int)resp.StatusCode;} }
+     catch(WebException e) { if(e.Response==null) throw; using(var resp=(HttpWebResponse)e.Response) {r.HttpStatus=(int)resp.StatusCode;} }
+     finally {req.ServicePoint.CloseConnectionGroup(req.ConnectionGroupName);}
+     r.HttpMs=sw.ElapsedMilliseconds; bool accepted=false; foreach(string code in codes.Split(',')) {int n;if(Int32.TryParse(code.Trim(),out n)&amp;&amp;n==r.HttpStatus) accepted=true;} if(!accepted) throw new IOException("Unexpected HTTP status "+r.HttpStatus);
+    }
+    r.Success=1; r.Stage="Complete"; r.Reason="Expected response received";
+   } catch(Exception e) {r.Reason=e.GetBaseException().Message;}
+   finally {r.TotalMs=total.ElapsedMilliseconds;}
+   return r;
+  }
+ }
+}
+
+'@
+try {
+ if(-not ('RdsSyntheticV100.Probe' -as [type])) { Add-Type -TypeDefinition $source -Language CSharp -ErrorAction Stop }
+ if($Port -lt 1 -or $Port -gt 65535 -or $NetworkTimeoutSeconds -lt 1 -or $NetworkTimeoutSeconds -gt 60){throw 'Invalid port or network timeout (1-60 seconds)'}
+ if($Kind -notin @('RDP','Gateway','Web')){throw 'Unknown endpoint type'}
+ if($Kind -ne 'RDP' -and $Url.StartsWith('/')){$Url='https://'+$Destination+':'+$Port+$Url}
+ if($Kind -ne 'RDP' -and $ExpectedStatus -notmatch '^\s*[1-5][0-9]{2}(\s*,\s*[1-5][0-9]{2})*\s*$'){throw 'ExpectedStatus must be a comma-separated list of HTTP codes'}
+ $result=[RdsSyntheticV100.Probe]::Run($Kind,$Destination,$Port,$Url,$ExpectedStatus,$NetworkTimeoutSeconds)
+} catch {
+ $result=[pscustomobject]@{Stage='Probe engine';Reason=$_.Exception.Message;Protocol='';CertificateSubject='';CertificateErrors='';TlsProtocol='';Success=-1;Tcp=-1;Negotiation=-1;Tls=-1;CertificatePresent=0;CertificateValid=-1;HttpStatus=-1;TcpMs=-1;NegotiationMs=-1;TlsMs=-1;HttpMs=-1;TotalMs=-1;CertificateDays=-999999;CertificateExpiry=''}
+}
+$values=[ordered]@{Watcher=$Watcher;Destination=$Destination;Port=$Port;Kind=$Kind;Url=$Url;ExpectedStatus=$ExpectedStatus}
+foreach($n in @('Stage','Reason','Protocol','CertificateSubject','CertificateErrors','TlsProtocol','Success','Tcp','Negotiation','Tls','CertificatePresent','CertificateValid','HttpStatus','TcpMs','NegotiationMs','TlsMs','HttpMs','TotalMs','CertificateDays','CertificateExpiry')) { $values[$n]=$result.$n }
+$values['ExecutionHealthy']=[int]($result.Stage -ne 'Probe engine')
+$values['CertificateDetails']=('Present={0}; Valid={1}; Errors={2}; Days remaining={3}; Expiry UTC={4}; Subject={5}' -f $result.CertificatePresent,$result.CertificateValid,$result.CertificateErrors,$result.CertificateDays,$result.CertificateExpiry,$result.CertificateSubject)
+$api=New-Object -ComObject MOM.ScriptAPI
+$bag=$api.CreatePropertyBag()
+foreach($n in $values.Keys){$bag.AddValue($n,[string]$values[$n])}
+$bag
+</ScriptBody>
+                <Parameters>
+                  <Parameter>
+                    <Name>NetworkTimeoutSeconds</Name>
+                    <Value>$Config/NetworkTimeoutSeconds$</Value>
+                  </Parameter>
+                  <Parameter>
+                    <Name>Kind</Name>
+                    <Value>$Config/Kind$</Value>
+                  </Parameter>
+                  <Parameter>
+                    <Name>Destination</Name>
+                    <Value>$Config/Destination$</Value>
+                  </Parameter>
+                  <Parameter>
+                    <Name>Port</Name>
+                    <Value>$Config/Port$</Value>
+                  </Parameter>
+                  <Parameter>
+                    <Name>Url</Name>
+                    <Value>$Config/Url$</Value>
+                  </Parameter>
+                  <Parameter>
+                    <Name>ExpectedStatus</Name>
+                    <Value>$Config/ExpectedStatus$</Value>
+                  </Parameter>
+                  <Parameter>
+                    <Name>Watcher</Name>
+                    <Value>$Config/Watcher$</Value>
+                  </Parameter>
+                </Parameters>
+                <TimeoutSeconds>$Config/TimeoutSeconds$</TimeoutSeconds>
+              </ProbeAction>
+            </MemberModules>
+            <Composition>
+              <Node ID="Probe">
+                <Node ID="Scheduler"/>
+              </Node>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <OutputType>System!System.PropertyBagData</OutputType>
+      </DataSourceModuleType>
+      <DataSourceModuleType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource" Accessibility="Internal" Batching="false">
+        <Configuration>
+          <xsd:element name="IntervalSeconds" type="xsd:integer"/>
+          <xsd:element name="TimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="NetworkTimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="Kind" type="xsd:string"/>
+          <xsd:element name="Destination" type="xsd:string"/>
+          <xsd:element name="Port" type="xsd:integer"/>
+          <xsd:element name="Url" type="xsd:string"/>
+          <xsd:element name="ExpectedStatus" type="xsd:string"/>
+          <xsd:element name="Watcher" type="xsd:string"/>
+          <xsd:element name="Metric" type="xsd:string"/>
+          <xsd:element name="Minimum" type="xsd:integer"/>
+        </Configuration>
+        <OverrideableParameters>
+          <OverrideableParameter ID="IntervalSeconds" Selector="$Config/IntervalSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="TimeoutSeconds" Selector="$Config/TimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="NetworkTimeoutSeconds" Selector="$Config/NetworkTimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="Port" Selector="$Config/Port$" ParameterType="int"/>
+          <OverrideableParameter ID="Destination" Selector="$Config/Destination$" ParameterType="string"/>
+          <OverrideableParameter ID="Url" Selector="$Config/Url$" ParameterType="string"/>
+          <OverrideableParameter ID="ExpectedStatus" Selector="$Config/ExpectedStatus$" ParameterType="string"/>
+        </OverrideableParameters>
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Probe.DataSource">
+                <IntervalSeconds>$Config/IntervalSeconds$</IntervalSeconds>
+                <TimeoutSeconds>$Config/TimeoutSeconds$</TimeoutSeconds>
+                <NetworkTimeoutSeconds>$Config/NetworkTimeoutSeconds$</NetworkTimeoutSeconds>
+                <Kind>$Config/Kind$</Kind>
+                <Destination>$Config/Destination$</Destination>
+                <Port>$Config/Port$</Port>
+                <Url>$Config/Url$</Url>
+                <ExpectedStatus>$Config/ExpectedStatus$</ExpectedStatus>
+                <Watcher>$Config/Watcher$</Watcher>
+              </DataSource>
+              <ConditionDetection ID="Valid" TypeID="System!System.ExpressionFilter">
+                <Expression>
+                  <SimpleExpression>
+                    <ValueExpression>
+                      <XPathQuery Type="Integer">Property[@Name='$Config/Metric$']</XPathQuery>
+                    </ValueExpression>
+                    <Operator>GreaterEqual</Operator>
+                    <ValueExpression>
+                      <Value Type="Integer">$Config/Minimum$</Value>
+                    </ValueExpression>
+                  </SimpleExpression>
+                </Expression>
+              </ConditionDetection>
+            </MemberModules>
+            <Composition>
+              <Node ID="Valid">
+                <Node ID="DS"/>
+              </Node>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <OutputType>System!System.PropertyBagData</OutputType>
+      </DataSourceModuleType>
+      <DataSourceModuleType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Discovery.Central.DataSource" Accessibility="Internal" Batching="false" RunAs="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RunAs.CentralSdk">
+        <Configuration>
+          <xsd:element name="IntervalSeconds" type="xsd:integer"/>
+          <xsd:element name="TimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="MaxTransactions" type="xsd:integer"/>
+          <xsd:element name="SourceId" type="xsd:string"/>
+          <xsd:element name="ManagedEntityId" type="xsd:string"/>
+        </Configuration>
+        <OverrideableParameters>
+          <OverrideableParameter ID="IntervalSeconds" Selector="$Config/IntervalSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="TimeoutSeconds" Selector="$Config/TimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="MaxTransactions" Selector="$Config/MaxTransactions$" ParameterType="int"/>
+        </OverrideableParameters>
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <DataSource ID="Discovery" TypeID="Windows!Microsoft.Windows.TimedPowerShell.DiscoveryProvider">
+                <IntervalSeconds>$Config/IntervalSeconds$</IntervalSeconds>
+                <SyncTime/>
+                <ScriptName>RDSSynthetic.CentralDiscovery.ps1</ScriptName>
+                <ScriptBody>param([string]$SourceId,[string]$ManagedEntityId,[int]$MaxTransactions=2000,[string]$Mode='Discovery')
+$ErrorActionPreference='Stop'
+$api=New-Object -ComObject MOM.ScriptAPI
+$prefix='Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring'
+$rolePrefix='Microsoft.Windows.Server.10.0.RemoteDesktopServicesRole.Service.'
+$scriptName='RDSSynthetic.CentralDiscovery.ps1'
+function Get-Value($Object,[string]$Name) {
+    $p=@($Object.GetMonitoringProperties() | Where-Object {$_.Name -eq $Name})
+    foreach($prop in $p){$v=[string]$Object.GetMonitoringPropertyValue($prop); if($v){return $v}}
+    return ''
+}
+function Read-Group([string]$Suffix) {
+    $c=@(Get-SCOMClass -Name "$prefix.Group.$Suffix" -ErrorAction Stop)
+    if($c.Count -ne 1){throw "Cannot resolve group class $prefix.Group.$Suffix"}
+    $g=@(Get-SCOMClassInstance -Class $c[0] -ErrorAction Stop)
+    if($g.Count -ne 1){throw "Expected exactly one group: $prefix.Group.$Suffix; found $($g.Count)"}
+    # Only direct group members; no implicit expansion of nested groups or hosted objects.
+    @($g[0].GetRelatedMonitoringObjects([Microsoft.EnterpriseManagement.Common.TraversalDepth]::OneLevel))
+}
+function Get-Plan {
+    if($MaxTransactions -lt 1){throw 'MaxTransactions must be positive'}
+    try {Import-Module OperationsManager -ErrorAction Stop} catch {
+        $reg=Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\System Center Operations Manager\12\Setup\Powershell\V2' -ErrorAction Stop
+        if(!$reg.InstallDirectory){throw 'OperationsManager module not found; install the Operations Manager shell on this management server.'}
+         $paths=@($reg.InstallDirectory,(Join-Path $reg.InstallDirectory 'OperationsManager.psd1'),(Join-Path $reg.InstallDirectory 'OperationsManager'),(Join-Path $reg.InstallDirectory 'OperationsManager\OperationsManager.psd1'))
+        $loaded=$false; foreach($path in $paths){try {Import-Module $path -ErrorAction Stop; $loaded=$true;break}catch{}}
+        if(!$loaded){throw 'Could not import the OperationsManager module from its registered location.'}
+    }
+    $null=New-SCOMManagementGroupConnection -ComputerName localhost -ErrorAction Stop
+    # A successfully read empty watcher group is an intentional opt-out.
+    # Skip destination validation until monitoring has been configured.
+    $watcherMembers=@(Read-Group Watchers)
+    if($watcherMembers.Count -eq 0){return [pscustomobject]@{Watchers=@();Endpoints=@();Pairs=@()}}
+    # DNSHostName is a cmdlet parameter, not a guaranteed SDK output property.
+    # Prefer actual identity properties and use DisplayName as a compatibility fallback.
+    $agents=@(Get-SCOMAgent -ErrorAction Stop)
+    $agentNames=@{}
+    foreach($a in $agents){
+        foreach($property in @('PrincipalName','DNSHostName','DisplayName','Name')){
+            $p=$a.PSObject.Properties[$property]
+            if($p -and $p.Value){
+                $n=([string]$p.Value).Trim()
+                if($n){$agentNames[$n]=$true}
+            }
+        }
+    }
+    if($agents.Count -eq 0){throw 'Get-SCOMAgent returned zero objects. Verify management group connection, agent inventory and SDK permissions.'}
+    if($agentNames.Count -eq 0){throw "Get-SCOMAgent returned $($agents.Count) objects but no usable PrincipalName, DNSHostName, DisplayName or Name properties."}
+    $watcherNames=@{};foreach($n in $agentNames.Keys){$watcherNames[$n]=$true}
+    foreach($ms in @(Get-SCOMManagementServer -ErrorAction Stop)){
+        foreach($property in @('PrincipalName','DNSHostName','DisplayName','Name')){
+            $p=$ms.PSObject.Properties[$property]
+            if($p -and $p.Value){
+                $n=([string]$p.Value).Trim()
+                if($n){$watcherNames[$n]=$true}
+            }
+        }
+    }
+    $watchers=@{}
+    foreach($w in $watcherMembers){
+        $n=Get-Value $w PrincipalName
+        if(!$n -or !$watcherNames.ContainsKey($n)){throw "Watcher group member '$($w.DisplayName)' is not an agent-managed Windows computer or management server. Select Windows Computer objects."}
+        $watchers[$n.ToLowerInvariant()]=$true
+    }
+    $endpoints=@{}
+    foreach($spec in @(@{Group='SessionHosts';Kind='RDP';Role='RDSessionHost';Port=3389;Url='-';Codes='-'},@{Group='Gateways';Kind='Gateway';Role='RDGateway';Port=443;Url='/rpc/rpcproxy.dll';Codes='200,301,302,401,405'},@{Group='WebAccess';Kind='Web';Role='RDWebAccess';Port=443;Url='/RDWeb/Pages/en-US/login.aspx';Codes='200,301,302'})){
+        foreach($member in @(Read-Group $spec.Group)){
+            # Role Host is populated by the original RDS discoveries. Explicit Windows Computer
+            # members are supported in any destination group as an opt-in escape hatch.
+            $n=Get-Value $member Host
+            if(!$n){$n=Get-Value $member PrincipalName}
+            if(!$n -or !$agentNames.ContainsKey($n)){throw "Destination '$($member.DisplayName)' in $($spec.Group) has no matching agent-managed Windows Computer. Verify native role Host and agent inventory."}
+            $n=$n.ToLowerInvariant();$key=($spec.Kind.ToLowerInvariant()+'-'+$n)
+            $endpoints[$key]=[pscustomobject]@{Id=$key;Kind=$spec.Kind;Destination=$n;Port=$spec.Port;Url=$spec.Url;ExpectedStatus=$spec.Codes}
+        }
+    }
+    $pairs=@(foreach($w in @($watchers.Keys | Sort-Object)){foreach($e in @($endpoints.Values | Sort-Object Id)){if($w -ne $e.Destination){[pscustomobject]@{Watcher=$w;Endpoint=$e}}}})
+    if($pairs.Count -gt $MaxTransactions){throw "Requested $($pairs.Count) transactions exceeds MaxTransactions=$MaxTransactions. Narrow group membership or override the limit."}
+    [pscustomobject]@{Watchers=@($watchers.Keys | Sort-Object);Endpoints=@($endpoints.Values);Pairs=$pairs}
+}
+try {
+    if($Mode -eq 'Discovery'){
+        $null=$api.LogScriptEvent($scriptName,19402,0,"v1.1.0.2 discovery started on $env:COMPUTERNAME as $([Security.Principal.WindowsIdentity]::GetCurrent().Name).")
+    }
+    $plan=Get-Plan
+    if($Mode -eq 'Health'){
+        $actual=@{}
+        foreach($suffix in @('RdpEndpoint','GatewayEndpoint','WebEndpoint')){
+            $class=Get-SCOMClass -Name "$prefix.$suffix" -ErrorAction Stop
+            if(!$class){throw "Class not found: $suffix"}
+            foreach($o in @(Get-SCOMClassInstance -Class $class -ErrorAction Stop)){
+                $id=Get-Value $o EndpointId; $hostName=Get-Value $o WatcherName
+                # Explicit watcher identity matches the hosting key.
+                if(!$id -or !$hostName){throw "Cannot read endpoint identity: $($o.DisplayName)"}
+                $actual[($hostName.ToLowerInvariant()+'|'+$id.ToLowerInvariant())]=$true
+            }
+        }
+        $expected=@{};foreach($pair in $plan.Pairs){$expected[($pair.Watcher+'|'+$pair.Endpoint.Id)]=$true}
+        $missing=@($expected.Keys | Where-Object {!$actual.ContainsKey($_)}).Count
+        $extra=@($actual.Keys | Where-Object {!$expected.ContainsKey($_)}).Count
+        $bag=$api.CreatePropertyBag();$bag.AddValue('QueryHealthy',1);$bag.AddValue('ConfigurationHealthy',[int]($plan.Watchers.Count -eq 0 -or $plan.Pairs.Count -gt 0));$bag.AddValue('DiscoveryHealthy',[int]($missing -eq 0 -and $extra -eq 0));$bag.AddValue('Details',"Watchers=$($plan.Watchers.Count); destinations=$($plan.Endpoints.Count); expected=$($expected.Count); discovered=$($actual.Count); missing=$missing; extra=$extra");$bag
+    } else {
+        $dd=$api.CreateDiscoveryData(0,$SourceId,$ManagedEntityId)
+        foreach($w in $plan.Watchers){
+            $o=$dd.CreateClassInstance('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Watcher"]$')
+            $o.AddProperty('$MPElement[Name="Windows!Microsoft.Windows.Computer"]/PrincipalName$',$w)
+            $o.AddProperty('$MPElement[Name="System!System.Entity"]/DisplayName$',"RDS synthetic watcher | $w")
+            $dd.AddInstance($o)
+        }
+        foreach($pair in $plan.Pairs){
+            $v=$pair.Endpoint;$w=$pair.Watcher
+            $class=switch($v.Kind){'RDP'{'$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint"]$'} 'Gateway'{'$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint"]$'} 'Web'{'$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint"]$'}}
+            $o=$dd.CreateClassInstance($class)
+            $o.AddProperty('$MPElement[Name="Windows!Microsoft.Windows.Computer"]/PrincipalName$',$w)
+            $o.AddProperty('$MPElement[Name="System!System.Entity"]/DisplayName$',("{0} from {1} ({2})" -f $v.Destination,$w,$v.Kind))
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$',$v.Id)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$',$v.Kind)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$',$v.Destination)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$',$v.Port)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$',$v.Url)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$',$v.ExpectedStatus)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/WatcherName$',$w)
+            $dd.AddInstance($o)
+        }
+        # Only output a snapshot after ALL queries and object construction succeed.
+        $null=$api.LogScriptEvent($scriptName,19400,0,"Watchers=$($plan.Watchers.Count); destinations=$($plan.Endpoints.Count); transactions=$($plan.Pairs.Count). Self-tests excluded.")
+        $dd
+    }
+} catch {
+    $msg=$_.Exception.Message
+    $null=$api.LogScriptEvent($scriptName,19401,2,"Mode=$Mode; $msg")
+    if($Mode -eq 'Health'){$bag=$api.CreatePropertyBag();$bag.AddValue('QueryHealthy',0);$bag.AddValue('ConfigurationHealthy',-1);$bag.AddValue('DiscoveryHealthy',0);$bag.AddValue('Details',$msg);$bag}
+    else {throw}
+}
+</ScriptBody>
+                <Parameters>
+                  <Parameter>
+                    <Name>SourceId</Name>
+                    <Value>$Config/SourceId$</Value>
+                  </Parameter>
+                  <Parameter>
+                    <Name>ManagedEntityId</Name>
+                    <Value>$Config/ManagedEntityId$</Value>
+                  </Parameter>
+                  <Parameter>
+                    <Name>MaxTransactions</Name>
+                    <Value>$Config/MaxTransactions$</Value>
+                  </Parameter>
+                  <Parameter>
+                    <Name>Mode</Name>
+                    <Value>Discovery</Value>
+                  </Parameter>
+                </Parameters>
+                <TimeoutSeconds>$Config/TimeoutSeconds$</TimeoutSeconds>
+              </DataSource>
+            </MemberModules>
+            <Composition>
+              <Node ID="Discovery"/>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <OutputType>System!System.Discovery.Data</OutputType>
+      </DataSourceModuleType>
+      <DataSourceModuleType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Central.Health.DataSource" Accessibility="Internal" Batching="false" RunAs="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RunAs.CentralSdk">
+        <Configuration>
+          <xsd:element name="IntervalSeconds" type="xsd:integer"/>
+          <xsd:element name="TimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="MaxTransactions" type="xsd:integer"/>
+        </Configuration>
+        <OverrideableParameters>
+          <OverrideableParameter ID="IntervalSeconds" Selector="$Config/IntervalSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="TimeoutSeconds" Selector="$Config/TimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="MaxTransactions" Selector="$Config/MaxTransactions$" ParameterType="int"/>
+        </OverrideableParameters>
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <DataSource ID="Scheduler" TypeID="System!System.SimpleScheduler">
+                <IntervalSeconds>$Config/IntervalSeconds$</IntervalSeconds>
+                <SyncTime/>
+              </DataSource>
+              <ProbeAction ID="Probe" TypeID="Windows!Microsoft.Windows.PowerShellPropertyBagTriggerOnlyProbe">
+                <ScriptName>RDSSynthetic.CentralHealth.ps1</ScriptName>
+                <ScriptBody>param([string]$SourceId,[string]$ManagedEntityId,[int]$MaxTransactions=2000,[string]$Mode='Discovery')
+$ErrorActionPreference='Stop'
+$api=New-Object -ComObject MOM.ScriptAPI
+$prefix='Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring'
+$rolePrefix='Microsoft.Windows.Server.10.0.RemoteDesktopServicesRole.Service.'
+$scriptName='RDSSynthetic.CentralDiscovery.ps1'
+function Get-Value($Object,[string]$Name) {
+    $p=@($Object.GetMonitoringProperties() | Where-Object {$_.Name -eq $Name})
+    foreach($prop in $p){$v=[string]$Object.GetMonitoringPropertyValue($prop); if($v){return $v}}
+    return ''
+}
+function Read-Group([string]$Suffix) {
+    $c=@(Get-SCOMClass -Name "$prefix.Group.$Suffix" -ErrorAction Stop)
+    if($c.Count -ne 1){throw "Cannot resolve group class $prefix.Group.$Suffix"}
+    $g=@(Get-SCOMClassInstance -Class $c[0] -ErrorAction Stop)
+    if($g.Count -ne 1){throw "Expected exactly one group: $prefix.Group.$Suffix; found $($g.Count)"}
+    # Only direct group members; no implicit expansion of nested groups or hosted objects.
+    @($g[0].GetRelatedMonitoringObjects([Microsoft.EnterpriseManagement.Common.TraversalDepth]::OneLevel))
+}
+function Get-Plan {
+    if($MaxTransactions -lt 1){throw 'MaxTransactions must be positive'}
+    try {Import-Module OperationsManager -ErrorAction Stop} catch {
+        $reg=Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\System Center Operations Manager\12\Setup\Powershell\V2' -ErrorAction Stop
+        if(!$reg.InstallDirectory){throw 'OperationsManager module not found; install the Operations Manager shell on this management server.'}
+         $paths=@($reg.InstallDirectory,(Join-Path $reg.InstallDirectory 'OperationsManager.psd1'),(Join-Path $reg.InstallDirectory 'OperationsManager'),(Join-Path $reg.InstallDirectory 'OperationsManager\OperationsManager.psd1'))
+        $loaded=$false; foreach($path in $paths){try {Import-Module $path -ErrorAction Stop; $loaded=$true;break}catch{}}
+        if(!$loaded){throw 'Could not import the OperationsManager module from its registered location.'}
+    }
+    $null=New-SCOMManagementGroupConnection -ComputerName localhost -ErrorAction Stop
+    # A successfully read empty watcher group is an intentional opt-out.
+    # Skip destination validation until monitoring has been configured.
+    $watcherMembers=@(Read-Group Watchers)
+    if($watcherMembers.Count -eq 0){return [pscustomobject]@{Watchers=@();Endpoints=@();Pairs=@()}}
+    # DNSHostName is a cmdlet parameter, not a guaranteed SDK output property.
+    # Prefer actual identity properties and use DisplayName as a compatibility fallback.
+    $agents=@(Get-SCOMAgent -ErrorAction Stop)
+    $agentNames=@{}
+    foreach($a in $agents){
+        foreach($property in @('PrincipalName','DNSHostName','DisplayName','Name')){
+            $p=$a.PSObject.Properties[$property]
+            if($p -and $p.Value){
+                $n=([string]$p.Value).Trim()
+                if($n){$agentNames[$n]=$true}
+            }
+        }
+    }
+    if($agents.Count -eq 0){throw 'Get-SCOMAgent returned zero objects. Verify management group connection, agent inventory and SDK permissions.'}
+    if($agentNames.Count -eq 0){throw "Get-SCOMAgent returned $($agents.Count) objects but no usable PrincipalName, DNSHostName, DisplayName or Name properties."}
+    $watcherNames=@{};foreach($n in $agentNames.Keys){$watcherNames[$n]=$true}
+    foreach($ms in @(Get-SCOMManagementServer -ErrorAction Stop)){
+        foreach($property in @('PrincipalName','DNSHostName','DisplayName','Name')){
+            $p=$ms.PSObject.Properties[$property]
+            if($p -and $p.Value){
+                $n=([string]$p.Value).Trim()
+                if($n){$watcherNames[$n]=$true}
+            }
+        }
+    }
+    $watchers=@{}
+    foreach($w in $watcherMembers){
+        $n=Get-Value $w PrincipalName
+        if(!$n -or !$watcherNames.ContainsKey($n)){throw "Watcher group member '$($w.DisplayName)' is not an agent-managed Windows computer or management server. Select Windows Computer objects."}
+        $watchers[$n.ToLowerInvariant()]=$true
+    }
+    $endpoints=@{}
+    foreach($spec in @(@{Group='SessionHosts';Kind='RDP';Role='RDSessionHost';Port=3389;Url='-';Codes='-'},@{Group='Gateways';Kind='Gateway';Role='RDGateway';Port=443;Url='/rpc/rpcproxy.dll';Codes='200,301,302,401,405'},@{Group='WebAccess';Kind='Web';Role='RDWebAccess';Port=443;Url='/RDWeb/Pages/en-US/login.aspx';Codes='200,301,302'})){
+        foreach($member in @(Read-Group $spec.Group)){
+            # Role Host is populated by the original RDS discoveries. Explicit Windows Computer
+            # members are supported in any destination group as an opt-in escape hatch.
+            $n=Get-Value $member Host
+            if(!$n){$n=Get-Value $member PrincipalName}
+            if(!$n -or !$agentNames.ContainsKey($n)){throw "Destination '$($member.DisplayName)' in $($spec.Group) has no matching agent-managed Windows Computer. Verify native role Host and agent inventory."}
+            $n=$n.ToLowerInvariant();$key=($spec.Kind.ToLowerInvariant()+'-'+$n)
+            $endpoints[$key]=[pscustomobject]@{Id=$key;Kind=$spec.Kind;Destination=$n;Port=$spec.Port;Url=$spec.Url;ExpectedStatus=$spec.Codes}
+        }
+    }
+    $pairs=@(foreach($w in @($watchers.Keys | Sort-Object)){foreach($e in @($endpoints.Values | Sort-Object Id)){if($w -ne $e.Destination){[pscustomobject]@{Watcher=$w;Endpoint=$e}}}})
+    if($pairs.Count -gt $MaxTransactions){throw "Requested $($pairs.Count) transactions exceeds MaxTransactions=$MaxTransactions. Narrow group membership or override the limit."}
+    [pscustomobject]@{Watchers=@($watchers.Keys | Sort-Object);Endpoints=@($endpoints.Values);Pairs=$pairs}
+}
+try {
+    if($Mode -eq 'Discovery'){
+        $null=$api.LogScriptEvent($scriptName,19402,0,"v1.1.0.2 discovery started on $env:COMPUTERNAME as $([Security.Principal.WindowsIdentity]::GetCurrent().Name).")
+    }
+    $plan=Get-Plan
+    if($Mode -eq 'Health'){
+        $actual=@{}
+        foreach($suffix in @('RdpEndpoint','GatewayEndpoint','WebEndpoint')){
+            $class=Get-SCOMClass -Name "$prefix.$suffix" -ErrorAction Stop
+            if(!$class){throw "Class not found: $suffix"}
+            foreach($o in @(Get-SCOMClassInstance -Class $class -ErrorAction Stop)){
+                $id=Get-Value $o EndpointId; $hostName=Get-Value $o WatcherName
+                # Explicit watcher identity matches the hosting key.
+                if(!$id -or !$hostName){throw "Cannot read endpoint identity: $($o.DisplayName)"}
+                $actual[($hostName.ToLowerInvariant()+'|'+$id.ToLowerInvariant())]=$true
+            }
+        }
+        $expected=@{};foreach($pair in $plan.Pairs){$expected[($pair.Watcher+'|'+$pair.Endpoint.Id)]=$true}
+        $missing=@($expected.Keys | Where-Object {!$actual.ContainsKey($_)}).Count
+        $extra=@($actual.Keys | Where-Object {!$expected.ContainsKey($_)}).Count
+        $bag=$api.CreatePropertyBag();$bag.AddValue('QueryHealthy',1);$bag.AddValue('ConfigurationHealthy',[int]($plan.Watchers.Count -eq 0 -or $plan.Pairs.Count -gt 0));$bag.AddValue('DiscoveryHealthy',[int]($missing -eq 0 -and $extra -eq 0));$bag.AddValue('Details',"Watchers=$($plan.Watchers.Count); destinations=$($plan.Endpoints.Count); expected=$($expected.Count); discovered=$($actual.Count); missing=$missing; extra=$extra");$bag
+    } else {
+        $dd=$api.CreateDiscoveryData(0,$SourceId,$ManagedEntityId)
+        foreach($w in $plan.Watchers){
+            $o=$dd.CreateClassInstance('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Watcher"]$')
+            $o.AddProperty('$MPElement[Name="Windows!Microsoft.Windows.Computer"]/PrincipalName$',$w)
+            $o.AddProperty('$MPElement[Name="System!System.Entity"]/DisplayName$',"RDS synthetic watcher | $w")
+            $dd.AddInstance($o)
+        }
+        foreach($pair in $plan.Pairs){
+            $v=$pair.Endpoint;$w=$pair.Watcher
+            $class=switch($v.Kind){'RDP'{'$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint"]$'} 'Gateway'{'$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint"]$'} 'Web'{'$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint"]$'}}
+            $o=$dd.CreateClassInstance($class)
+            $o.AddProperty('$MPElement[Name="Windows!Microsoft.Windows.Computer"]/PrincipalName$',$w)
+            $o.AddProperty('$MPElement[Name="System!System.Entity"]/DisplayName$',("{0} from {1} ({2})" -f $v.Destination,$w,$v.Kind))
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$',$v.Id)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$',$v.Kind)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$',$v.Destination)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$',$v.Port)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$',$v.Url)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$',$v.ExpectedStatus)
+            $o.AddProperty('$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/WatcherName$',$w)
+            $dd.AddInstance($o)
+        }
+        # Only output a snapshot after ALL queries and object construction succeed.
+        $null=$api.LogScriptEvent($scriptName,19400,0,"Watchers=$($plan.Watchers.Count); destinations=$($plan.Endpoints.Count); transactions=$($plan.Pairs.Count). Self-tests excluded.")
+        $dd
+    }
+} catch {
+    $msg=$_.Exception.Message
+    $null=$api.LogScriptEvent($scriptName,19401,2,"Mode=$Mode; $msg")
+    if($Mode -eq 'Health'){$bag=$api.CreatePropertyBag();$bag.AddValue('QueryHealthy',0);$bag.AddValue('ConfigurationHealthy',-1);$bag.AddValue('DiscoveryHealthy',0);$bag.AddValue('Details',$msg);$bag}
+    else {throw}
+}
+</ScriptBody>
+                <Parameters>
+                  <Parameter>
+                    <Name>MaxTransactions</Name>
+                    <Value>$Config/MaxTransactions$</Value>
+                  </Parameter>
+                  <Parameter>
+                    <Name>Mode</Name>
+                    <Value>Health</Value>
+                  </Parameter>
+                </Parameters>
+                <TimeoutSeconds>$Config/TimeoutSeconds$</TimeoutSeconds>
+              </ProbeAction>
+            </MemberModules>
+            <Composition>
+              <Node ID="Probe">
+                <Node ID="Scheduler"/>
+              </Node>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <OutputType>System!System.PropertyBagData</OutputType>
+      </DataSourceModuleType>
+    </ModuleTypes>
+    <MonitorTypes>
+      <UnitMonitorType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Availability.Type" Accessibility="Internal">
+        <MonitorTypeStates>
+          <MonitorTypeState ID="Healthy" NoDetection="false"/>
+          <MonitorTypeState ID="Failed" NoDetection="false"/>
+        </MonitorTypeStates>
+        <Configuration>
+          <xsd:element name="IntervalSeconds" type="xsd:integer"/>
+          <xsd:element name="TimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="NetworkTimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="Kind" type="xsd:string"/>
+          <xsd:element name="Destination" type="xsd:string"/>
+          <xsd:element name="Port" type="xsd:integer"/>
+          <xsd:element name="Url" type="xsd:string"/>
+          <xsd:element name="ExpectedStatus" type="xsd:string"/>
+          <xsd:element name="Watcher" type="xsd:string"/>
+          <xsd:element name="StatusProperty" type="xsd:string"/>
+          <xsd:element name="FailureSamples" type="xsd:unsignedByte"/>
+        </Configuration>
+        <OverrideableParameters>
+          <OverrideableParameter ID="IntervalSeconds" Selector="$Config/IntervalSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="TimeoutSeconds" Selector="$Config/TimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="NetworkTimeoutSeconds" Selector="$Config/NetworkTimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="Port" Selector="$Config/Port$" ParameterType="int"/>
+          <OverrideableParameter ID="Destination" Selector="$Config/Destination$" ParameterType="string"/>
+          <OverrideableParameter ID="Url" Selector="$Config/Url$" ParameterType="string"/>
+          <OverrideableParameter ID="ExpectedStatus" Selector="$Config/ExpectedStatus$" ParameterType="string"/>
+          <OverrideableParameter ID="FailureSamples" Selector="$Config/FailureSamples$" ParameterType="int"/>
+        </OverrideableParameters>
+        <MonitorImplementation>
+          <MemberModules>
+            <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Probe.DataSource">
+              <IntervalSeconds>$Config/IntervalSeconds$</IntervalSeconds>
+              <TimeoutSeconds>$Config/TimeoutSeconds$</TimeoutSeconds>
+              <NetworkTimeoutSeconds>$Config/NetworkTimeoutSeconds$</NetworkTimeoutSeconds>
+              <Kind>$Config/Kind$</Kind>
+              <Destination>$Config/Destination$</Destination>
+              <Port>$Config/Port$</Port>
+              <Url>$Config/Url$</Url>
+              <ExpectedStatus>$Config/ExpectedStatus$</ExpectedStatus>
+              <Watcher>$Config/Watcher$</Watcher>
+            </DataSource>
+            <ConditionDetection ID="HealthyFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <XPathQuery Type="Integer">Property[@Name='$Config/StatusProperty$']</XPathQuery>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value Type="Integer">1</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </ConditionDetection>
+            <ConditionDetection ID="FailedFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <XPathQuery Type="Integer">Property[@Name='$Config/StatusProperty$']</XPathQuery>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value Type="Integer">0</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+              <SuppressionSettings>
+                <MatchCount>$Config/FailureSamples$</MatchCount>
+                <SampleCount>$Config/FailureSamples$</SampleCount>
+              </SuppressionSettings>
+            </ConditionDetection>
+          </MemberModules>
+          <RegularDetections>
+            <RegularDetection MonitorTypeStateID="Healthy">
+              <Node ID="HealthyFilter">
+                <Node ID="DS"/>
+              </Node>
+            </RegularDetection>
+            <RegularDetection MonitorTypeStateID="Failed">
+              <Node ID="FailedFilter">
+                <Node ID="DS"/>
+              </Node>
+            </RegularDetection>
+          </RegularDetections>
+        </MonitorImplementation>
+      </UnitMonitorType>
+      <UnitMonitorType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Certificate.Type" Accessibility="Internal">
+        <MonitorTypeStates>
+          <MonitorTypeState ID="Healthy" NoDetection="false"/>
+          <MonitorTypeState ID="Warning" NoDetection="false"/>
+          <MonitorTypeState ID="Critical" NoDetection="false"/>
+        </MonitorTypeStates>
+        <Configuration>
+          <xsd:element name="IntervalSeconds" type="xsd:integer"/>
+          <xsd:element name="TimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="NetworkTimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="Kind" type="xsd:string"/>
+          <xsd:element name="Destination" type="xsd:string"/>
+          <xsd:element name="Port" type="xsd:integer"/>
+          <xsd:element name="Url" type="xsd:string"/>
+          <xsd:element name="ExpectedStatus" type="xsd:string"/>
+          <xsd:element name="Watcher" type="xsd:string"/>
+          <xsd:element name="WarningDays" type="xsd:integer"/>
+          <xsd:element name="CriticalDays" type="xsd:integer"/>
+        </Configuration>
+        <OverrideableParameters>
+          <OverrideableParameter ID="IntervalSeconds" Selector="$Config/IntervalSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="TimeoutSeconds" Selector="$Config/TimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="NetworkTimeoutSeconds" Selector="$Config/NetworkTimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="Port" Selector="$Config/Port$" ParameterType="int"/>
+          <OverrideableParameter ID="Destination" Selector="$Config/Destination$" ParameterType="string"/>
+          <OverrideableParameter ID="Url" Selector="$Config/Url$" ParameterType="string"/>
+          <OverrideableParameter ID="ExpectedStatus" Selector="$Config/ExpectedStatus$" ParameterType="string"/>
+          <OverrideableParameter ID="WarningDays" Selector="$Config/WarningDays$" ParameterType="int"/>
+          <OverrideableParameter ID="CriticalDays" Selector="$Config/CriticalDays$" ParameterType="int"/>
+        </OverrideableParameters>
+        <MonitorImplementation>
+          <MemberModules>
+            <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Probe.DataSource">
+              <IntervalSeconds>$Config/IntervalSeconds$</IntervalSeconds>
+              <TimeoutSeconds>$Config/TimeoutSeconds$</TimeoutSeconds>
+              <NetworkTimeoutSeconds>$Config/NetworkTimeoutSeconds$</NetworkTimeoutSeconds>
+              <Kind>$Config/Kind$</Kind>
+              <Destination>$Config/Destination$</Destination>
+              <Port>$Config/Port$</Port>
+              <Url>$Config/Url$</Url>
+              <ExpectedStatus>$Config/ExpectedStatus$</ExpectedStatus>
+              <Watcher>$Config/Watcher$</Watcher>
+            </DataSource>
+            <ConditionDetection ID="HealthyFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <And>
+                  <Expression>
+                    <SimpleExpression>
+                      <ValueExpression>
+                        <XPathQuery Type="Integer">Property[@Name='CertificatePresent']</XPathQuery>
+                      </ValueExpression>
+                      <Operator>Equal</Operator>
+                      <ValueExpression>
+                        <Value Type="Integer">1</Value>
+                      </ValueExpression>
+                    </SimpleExpression>
+                  </Expression>
+                  <Expression>
+                    <SimpleExpression>
+                      <ValueExpression>
+                        <XPathQuery Type="Integer">Property[@Name='CertificateValid']</XPathQuery>
+                      </ValueExpression>
+                      <Operator>Equal</Operator>
+                      <ValueExpression>
+                        <Value Type="Integer">1</Value>
+                      </ValueExpression>
+                    </SimpleExpression>
+                  </Expression>
+                  <Expression>
+                    <SimpleExpression>
+                      <ValueExpression>
+                        <XPathQuery Type="Integer">Property[@Name='CertificateDays']</XPathQuery>
+                      </ValueExpression>
+                      <Operator>Greater</Operator>
+                      <ValueExpression>
+                        <Value Type="Integer">$Config/WarningDays$</Value>
+                      </ValueExpression>
+                    </SimpleExpression>
+                  </Expression>
+                </And>
+              </Expression>
+            </ConditionDetection>
+            <ConditionDetection ID="WarningFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <And>
+                  <Expression>
+                    <SimpleExpression>
+                      <ValueExpression>
+                        <XPathQuery Type="Integer">Property[@Name='CertificatePresent']</XPathQuery>
+                      </ValueExpression>
+                      <Operator>Equal</Operator>
+                      <ValueExpression>
+                        <Value Type="Integer">1</Value>
+                      </ValueExpression>
+                    </SimpleExpression>
+                  </Expression>
+                  <Expression>
+                    <SimpleExpression>
+                      <ValueExpression>
+                        <XPathQuery Type="Integer">Property[@Name='CertificateValid']</XPathQuery>
+                      </ValueExpression>
+                      <Operator>Equal</Operator>
+                      <ValueExpression>
+                        <Value Type="Integer">1</Value>
+                      </ValueExpression>
+                    </SimpleExpression>
+                  </Expression>
+                  <Expression>
+                    <SimpleExpression>
+                      <ValueExpression>
+                        <XPathQuery Type="Integer">Property[@Name='CertificateDays']</XPathQuery>
+                      </ValueExpression>
+                      <Operator>LessEqual</Operator>
+                      <ValueExpression>
+                        <Value Type="Integer">$Config/WarningDays$</Value>
+                      </ValueExpression>
+                    </SimpleExpression>
+                  </Expression>
+                  <Expression>
+                    <SimpleExpression>
+                      <ValueExpression>
+                        <XPathQuery Type="Integer">Property[@Name='CertificateDays']</XPathQuery>
+                      </ValueExpression>
+                      <Operator>Greater</Operator>
+                      <ValueExpression>
+                        <Value Type="Integer">$Config/CriticalDays$</Value>
+                      </ValueExpression>
+                    </SimpleExpression>
+                  </Expression>
+                </And>
+              </Expression>
+            </ConditionDetection>
+            <ConditionDetection ID="CriticalFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <And>
+                  <Expression>
+                    <SimpleExpression>
+                      <ValueExpression>
+                        <XPathQuery Type="Integer">Property[@Name='CertificatePresent']</XPathQuery>
+                      </ValueExpression>
+                      <Operator>Equal</Operator>
+                      <ValueExpression>
+                        <Value Type="Integer">1</Value>
+                      </ValueExpression>
+                    </SimpleExpression>
+                  </Expression>
+                  <Expression>
+                    <Or>
+                      <Expression>
+                        <SimpleExpression>
+                          <ValueExpression>
+                            <XPathQuery Type="Integer">Property[@Name='CertificateValid']</XPathQuery>
+                          </ValueExpression>
+                          <Operator>Equal</Operator>
+                          <ValueExpression>
+                            <Value Type="Integer">0</Value>
+                          </ValueExpression>
+                        </SimpleExpression>
+                      </Expression>
+                      <Expression>
+                        <SimpleExpression>
+                          <ValueExpression>
+                            <XPathQuery Type="Integer">Property[@Name='CertificateDays']</XPathQuery>
+                          </ValueExpression>
+                          <Operator>LessEqual</Operator>
+                          <ValueExpression>
+                            <Value Type="Integer">$Config/CriticalDays$</Value>
+                          </ValueExpression>
+                        </SimpleExpression>
+                      </Expression>
+                    </Or>
+                  </Expression>
+                </And>
+              </Expression>
+            </ConditionDetection>
+          </MemberModules>
+          <RegularDetections>
+            <RegularDetection MonitorTypeStateID="Healthy">
+              <Node ID="HealthyFilter">
+                <Node ID="DS"/>
+              </Node>
+            </RegularDetection>
+            <RegularDetection MonitorTypeStateID="Warning">
+              <Node ID="WarningFilter">
+                <Node ID="DS"/>
+              </Node>
+            </RegularDetection>
+            <RegularDetection MonitorTypeStateID="Critical">
+              <Node ID="CriticalFilter">
+                <Node ID="DS"/>
+              </Node>
+            </RegularDetection>
+          </RegularDetections>
+        </MonitorImplementation>
+      </UnitMonitorType>
+      <UnitMonitorType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Central.Health.Type" Accessibility="Internal">
+        <MonitorTypeStates>
+          <MonitorTypeState ID="Healthy" NoDetection="false"/>
+          <MonitorTypeState ID="Failed" NoDetection="false"/>
+        </MonitorTypeStates>
+        <Configuration>
+          <xsd:element name="IntervalSeconds" type="xsd:integer"/>
+          <xsd:element name="TimeoutSeconds" type="xsd:integer"/>
+          <xsd:element name="MaxTransactions" type="xsd:integer"/>
+          <xsd:element name="HealthCheck" type="xsd:string"/>
+        </Configuration>
+        <OverrideableParameters>
+          <OverrideableParameter ID="IntervalSeconds" Selector="$Config/IntervalSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="TimeoutSeconds" Selector="$Config/TimeoutSeconds$" ParameterType="int"/>
+          <OverrideableParameter ID="MaxTransactions" Selector="$Config/MaxTransactions$" ParameterType="int"/>
+        </OverrideableParameters>
+        <MonitorImplementation>
+          <MemberModules>
+            <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Central.Health.DataSource">
+              <IntervalSeconds>$Config/IntervalSeconds$</IntervalSeconds>
+              <TimeoutSeconds>$Config/TimeoutSeconds$</TimeoutSeconds>
+              <MaxTransactions>$Config/MaxTransactions$</MaxTransactions>
+            </DataSource>
+            <ConditionDetection ID="HealthyFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <And>
+                  <Expression>
+                    <SimpleExpression>
+                      <ValueExpression>
+                        <XPathQuery Type="Integer">Property[@Name='QueryHealthy']</XPathQuery>
+                      </ValueExpression>
+                      <Operator>Equal</Operator>
+                      <ValueExpression>
+                        <Value Type="Integer">1</Value>
+                      </ValueExpression>
+                    </SimpleExpression>
+                  </Expression>
+                  <Expression>
+                    <SimpleExpression>
+                      <ValueExpression>
+                        <XPathQuery Type="Integer">Property[@Name='$Config/HealthCheck$']</XPathQuery>
+                      </ValueExpression>
+                      <Operator>Equal</Operator>
+                      <ValueExpression>
+                        <Value Type="Integer">1</Value>
+                      </ValueExpression>
+                    </SimpleExpression>
+                  </Expression>
+                </And>
+              </Expression>
+            </ConditionDetection>
+            <ConditionDetection ID="FailedFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <XPathQuery Type="Integer">Property[@Name='$Config/HealthCheck$']</XPathQuery>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value Type="Integer">0</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+              <SuppressionSettings>
+                <MatchCount>2</MatchCount>
+                <SampleCount>2</SampleCount>
+              </SuppressionSettings>
+            </ConditionDetection>
+          </MemberModules>
+          <RegularDetections>
+            <RegularDetection MonitorTypeStateID="Healthy">
+              <Node ID="HealthyFilter">
+                <Node ID="DS"/>
+              </Node>
+            </RegularDetection>
+            <RegularDetection MonitorTypeStateID="Failed">
+              <Node ID="FailedFilter">
+                <Node ID="DS"/>
+              </Node>
+            </RegularDetection>
+          </RegularDetections>
+        </MonitorImplementation>
+      </UnitMonitorType>
+    </MonitorTypes>
+  </TypeDefinitions>
+  <Monitoring>
+    <Discoveries>
+      <Discovery ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.Watchers" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Watchers" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"/>
+        </DiscoveryTypes>
+        <DataSource ID="DS" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Watchers"]$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Windows!Microsoft.Windows.Computer"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <Property>$MPElement[Name="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Property>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value>__RDS_SYNTHETIC_NO_WATCHER__</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.SessionHosts" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.SessionHosts" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"/>
+        </DiscoveryTypes>
+        <DataSource ID="DS" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.SessionHosts"]$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="RDS!Microsoft.Windows.Server.10.0.RemoteDesktopServicesRole.Service.RDSessionHost"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.Gateways" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Gateways" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"/>
+        </DiscoveryTypes>
+        <DataSource ID="DS" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Gateways"]$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="RDS!Microsoft.Windows.Server.10.0.RemoteDesktopServicesRole.Service.RDGateway"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.WebAccess" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.WebAccess" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"/>
+        </DiscoveryTypes>
+        <DataSource ID="DS" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.WebAccess"]$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="RDS!Microsoft.Windows.Server.10.0.RemoteDesktopServicesRole.Service.RDWebAccess"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Discover.CentralWatcherEndpoints" Enabled="true" Target="SC!Microsoft.SystemCenter.AllManagementServersPool" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryClass TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Watcher">
+            <Property TypeID="System!System.Entity" PropertyID="DisplayName"/>
+          </DiscoveryClass>
+          <DiscoveryClass TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint">
+            <Property TypeID="System!System.Entity" PropertyID="DisplayName"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="EndpointId"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="WatcherName"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Kind"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Destination"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Port"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Url"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="ExpectedStatus"/>
+          </DiscoveryClass>
+          <DiscoveryClass TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint">
+            <Property TypeID="System!System.Entity" PropertyID="DisplayName"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="EndpointId"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="WatcherName"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Kind"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Destination"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Port"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Url"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="ExpectedStatus"/>
+          </DiscoveryClass>
+          <DiscoveryClass TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint">
+            <Property TypeID="System!System.Entity" PropertyID="DisplayName"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="EndpointId"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="WatcherName"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Kind"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Destination"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Port"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="Url"/>
+            <Property TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" PropertyID="ExpectedStatus"/>
+          </DiscoveryClass>
+        </DiscoveryTypes>
+        <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Discovery.Central.DataSource">
+          <IntervalSeconds>900</IntervalSeconds>
+          <TimeoutSeconds>180</TimeoutSeconds>
+          <MaxTransactions>2000</MaxTransactions>
+          <SourceId>$MPElement$</SourceId>
+          <ManagedEntityId>$Target/Id$</ManagedEntityId>
+        </DataSource>
+      </Discovery>
+    </Discoveries>
+    <Rules>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.TcpMs" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>TcpMs</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>TCP Connection Time (ms)</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='TcpMs']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.NegotiationMs" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>NegotiationMs</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>RDP Negotiation Time (ms)</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='NegotiationMs']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.TlsMs" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>TlsMs</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>TLS Handshake Time (ms)</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='TlsMs']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.TotalMs" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>TotalMs</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>Total Transaction Time (ms)</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='TotalMs']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.Success" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>Success</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>Transaction Success</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='Success']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.CertificateDays" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>CertificateDays</Metric>
+            <Minimum>-999998</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>Certificate Days Remaining</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='CertificateDays']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.HttpMs" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>HttpMs</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>HTTPS Response Time (ms)</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='HttpMs']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.TotalMs" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>TotalMs</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>Total Transaction Time (ms)</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='TotalMs']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.Success" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>Success</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>Transaction Success</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='Success']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.CertificateDays" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>CertificateDays</Metric>
+            <Minimum>-999998</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>Certificate Days Remaining</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='CertificateDays']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.HttpMs" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>HttpMs</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>HTTPS Response Time (ms)</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='HttpMs']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.TotalMs" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>TotalMs</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>Total Transaction Time (ms)</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='TotalMs']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.Success" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>Success</Metric>
+            <Minimum>0</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>Transaction Success</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='Success']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.CertificateDays" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint" ConfirmDelivery="false" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="DS" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Performance.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <TimeoutSeconds>90</TimeoutSeconds>
+            <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+            <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+            <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+            <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+            <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+            <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+            <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+            <Metric>CertificateDays</Metric>
+            <Minimum>-999998</Minimum>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="Mapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>RDS Synthetic Transaction</ObjectName>
+          <CounterName>Certificate Days Remaining</CounterName>
+          <InstanceName>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/EndpointId$</InstanceName>
+          <Value>$Data/Property[@Name='CertificateDays']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="OpsDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData"/>
+          <WriteAction ID="DW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData"/>
+        </WriteActions>
+      </Rule>
+    </Rules>
+    <Monitors>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Availability" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Availability.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Availability.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Watcher']$</AlertParameter1>
+            <AlertParameter2>$Data/Context/Property[@Name='Destination']$</AlertParameter2>
+            <AlertParameter3>$Data/Context/Property[@Name='Port']$</AlertParameter3>
+            <AlertParameter4>$Data/Context/Property[@Name='Url']$</AlertParameter4>
+            <AlertParameter5>$Data/Context/Property[@Name='Stage']$</AlertParameter5>
+            <AlertParameter6>$Data/Context/Property[@Name='Reason']$</AlertParameter6>
+            <AlertParameter7>$Data/Context/Property[@Name='Protocol']$</AlertParameter7>
+            <AlertParameter8>$Data/Context/Property[@Name='TlsProtocol']$</AlertParameter8>
+            <AlertParameter9>$Data/Context/Property[@Name='CertificateDetails']$</AlertParameter9>
+            <AlertParameter10>$Data/Context/Property[@Name='HttpStatus']$</AlertParameter10>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Failed" MonitorTypeStateID="Failed" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>300</IntervalSeconds>
+          <TimeoutSeconds>90</TimeoutSeconds>
+          <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+          <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+          <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+          <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+          <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+          <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+          <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+          <StatusProperty>Success</StatusProperty>
+          <FailureSamples>3</FailureSamples>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tcp" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Availability.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tcp.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Watcher']$</AlertParameter1>
+            <AlertParameter2>$Data/Context/Property[@Name='Destination']$</AlertParameter2>
+            <AlertParameter3>$Data/Context/Property[@Name='Port']$</AlertParameter3>
+            <AlertParameter4>$Data/Context/Property[@Name='Url']$</AlertParameter4>
+            <AlertParameter5>$Data/Context/Property[@Name='Stage']$</AlertParameter5>
+            <AlertParameter6>$Data/Context/Property[@Name='Reason']$</AlertParameter6>
+            <AlertParameter7>$Data/Context/Property[@Name='Protocol']$</AlertParameter7>
+            <AlertParameter8>$Data/Context/Property[@Name='TlsProtocol']$</AlertParameter8>
+            <AlertParameter9>$Data/Context/Property[@Name='CertificateDetails']$</AlertParameter9>
+            <AlertParameter10>$Data/Context/Property[@Name='HttpStatus']$</AlertParameter10>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Failed" MonitorTypeStateID="Failed" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>300</IntervalSeconds>
+          <TimeoutSeconds>90</TimeoutSeconds>
+          <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+          <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+          <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+          <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+          <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+          <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+          <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+          <StatusProperty>Tcp</StatusProperty>
+          <FailureSamples>3</FailureSamples>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Negotiation" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Availability.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Negotiation.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Watcher']$</AlertParameter1>
+            <AlertParameter2>$Data/Context/Property[@Name='Destination']$</AlertParameter2>
+            <AlertParameter3>$Data/Context/Property[@Name='Port']$</AlertParameter3>
+            <AlertParameter4>$Data/Context/Property[@Name='Url']$</AlertParameter4>
+            <AlertParameter5>$Data/Context/Property[@Name='Stage']$</AlertParameter5>
+            <AlertParameter6>$Data/Context/Property[@Name='Reason']$</AlertParameter6>
+            <AlertParameter7>$Data/Context/Property[@Name='Protocol']$</AlertParameter7>
+            <AlertParameter8>$Data/Context/Property[@Name='TlsProtocol']$</AlertParameter8>
+            <AlertParameter9>$Data/Context/Property[@Name='CertificateDetails']$</AlertParameter9>
+            <AlertParameter10>$Data/Context/Property[@Name='HttpStatus']$</AlertParameter10>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Failed" MonitorTypeStateID="Failed" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>300</IntervalSeconds>
+          <TimeoutSeconds>90</TimeoutSeconds>
+          <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+          <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+          <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+          <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+          <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+          <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+          <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+          <StatusProperty>Negotiation</StatusProperty>
+          <FailureSamples>3</FailureSamples>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tls" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Availability.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tls.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Watcher']$</AlertParameter1>
+            <AlertParameter2>$Data/Context/Property[@Name='Destination']$</AlertParameter2>
+            <AlertParameter3>$Data/Context/Property[@Name='Port']$</AlertParameter3>
+            <AlertParameter4>$Data/Context/Property[@Name='Url']$</AlertParameter4>
+            <AlertParameter5>$Data/Context/Property[@Name='Stage']$</AlertParameter5>
+            <AlertParameter6>$Data/Context/Property[@Name='Reason']$</AlertParameter6>
+            <AlertParameter7>$Data/Context/Property[@Name='Protocol']$</AlertParameter7>
+            <AlertParameter8>$Data/Context/Property[@Name='TlsProtocol']$</AlertParameter8>
+            <AlertParameter9>$Data/Context/Property[@Name='CertificateDetails']$</AlertParameter9>
+            <AlertParameter10>$Data/Context/Property[@Name='HttpStatus']$</AlertParameter10>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Failed" MonitorTypeStateID="Failed" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>300</IntervalSeconds>
+          <TimeoutSeconds>90</TimeoutSeconds>
+          <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+          <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+          <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+          <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+          <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+          <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+          <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+          <StatusProperty>Tls</StatusProperty>
+          <FailureSamples>3</FailureSamples>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Certificate" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Certificate.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Certificate.AlertMessage">
+          <AlertOnState>Warning</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Watcher']$</AlertParameter1>
+            <AlertParameter2>$Data/Context/Property[@Name='Destination']$</AlertParameter2>
+            <AlertParameter3>$Data/Context/Property[@Name='Port']$</AlertParameter3>
+            <AlertParameter4>$Data/Context/Property[@Name='Url']$</AlertParameter4>
+            <AlertParameter5>$Data/Context/Property[@Name='Stage']$</AlertParameter5>
+            <AlertParameter6>$Data/Context/Property[@Name='Reason']$</AlertParameter6>
+            <AlertParameter7>$Data/Context/Property[@Name='Protocol']$</AlertParameter7>
+            <AlertParameter8>$Data/Context/Property[@Name='TlsProtocol']$</AlertParameter8>
+            <AlertParameter9>$Data/Context/Property[@Name='CertificateDetails']$</AlertParameter9>
+            <AlertParameter10>$Data/Context/Property[@Name='HttpStatus']$</AlertParameter10>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Warning" MonitorTypeStateID="Warning" HealthState="Warning"/>
+          <OperationalState ID="Critical" MonitorTypeStateID="Critical" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>300</IntervalSeconds>
+          <TimeoutSeconds>90</TimeoutSeconds>
+          <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+          <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+          <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+          <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+          <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+          <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+          <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+          <WarningDays>30</WarningDays>
+          <CriticalDays>7</CriticalDays>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Gateway.Availability" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Availability.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Gateway.Availability.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Watcher']$</AlertParameter1>
+            <AlertParameter2>$Data/Context/Property[@Name='Destination']$</AlertParameter2>
+            <AlertParameter3>$Data/Context/Property[@Name='Port']$</AlertParameter3>
+            <AlertParameter4>$Data/Context/Property[@Name='Url']$</AlertParameter4>
+            <AlertParameter5>$Data/Context/Property[@Name='Stage']$</AlertParameter5>
+            <AlertParameter6>$Data/Context/Property[@Name='Reason']$</AlertParameter6>
+            <AlertParameter7>$Data/Context/Property[@Name='Protocol']$</AlertParameter7>
+            <AlertParameter8>$Data/Context/Property[@Name='TlsProtocol']$</AlertParameter8>
+            <AlertParameter9>$Data/Context/Property[@Name='CertificateDetails']$</AlertParameter9>
+            <AlertParameter10>$Data/Context/Property[@Name='HttpStatus']$</AlertParameter10>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Failed" MonitorTypeStateID="Failed" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>300</IntervalSeconds>
+          <TimeoutSeconds>90</TimeoutSeconds>
+          <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+          <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+          <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+          <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+          <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+          <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+          <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+          <StatusProperty>Success</StatusProperty>
+          <FailureSamples>3</FailureSamples>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Gateway.Certificate" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Certificate.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Gateway.Certificate.AlertMessage">
+          <AlertOnState>Warning</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Watcher']$</AlertParameter1>
+            <AlertParameter2>$Data/Context/Property[@Name='Destination']$</AlertParameter2>
+            <AlertParameter3>$Data/Context/Property[@Name='Port']$</AlertParameter3>
+            <AlertParameter4>$Data/Context/Property[@Name='Url']$</AlertParameter4>
+            <AlertParameter5>$Data/Context/Property[@Name='Stage']$</AlertParameter5>
+            <AlertParameter6>$Data/Context/Property[@Name='Reason']$</AlertParameter6>
+            <AlertParameter7>$Data/Context/Property[@Name='Protocol']$</AlertParameter7>
+            <AlertParameter8>$Data/Context/Property[@Name='TlsProtocol']$</AlertParameter8>
+            <AlertParameter9>$Data/Context/Property[@Name='CertificateDetails']$</AlertParameter9>
+            <AlertParameter10>$Data/Context/Property[@Name='HttpStatus']$</AlertParameter10>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Warning" MonitorTypeStateID="Warning" HealthState="Warning"/>
+          <OperationalState ID="Critical" MonitorTypeStateID="Critical" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>300</IntervalSeconds>
+          <TimeoutSeconds>90</TimeoutSeconds>
+          <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+          <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+          <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+          <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+          <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+          <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+          <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+          <WarningDays>30</WarningDays>
+          <CriticalDays>7</CriticalDays>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Web.Availability" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Availability.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Web.Availability.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Watcher']$</AlertParameter1>
+            <AlertParameter2>$Data/Context/Property[@Name='Destination']$</AlertParameter2>
+            <AlertParameter3>$Data/Context/Property[@Name='Port']$</AlertParameter3>
+            <AlertParameter4>$Data/Context/Property[@Name='Url']$</AlertParameter4>
+            <AlertParameter5>$Data/Context/Property[@Name='Stage']$</AlertParameter5>
+            <AlertParameter6>$Data/Context/Property[@Name='Reason']$</AlertParameter6>
+            <AlertParameter7>$Data/Context/Property[@Name='Protocol']$</AlertParameter7>
+            <AlertParameter8>$Data/Context/Property[@Name='TlsProtocol']$</AlertParameter8>
+            <AlertParameter9>$Data/Context/Property[@Name='CertificateDetails']$</AlertParameter9>
+            <AlertParameter10>$Data/Context/Property[@Name='HttpStatus']$</AlertParameter10>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Failed" MonitorTypeStateID="Failed" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>300</IntervalSeconds>
+          <TimeoutSeconds>90</TimeoutSeconds>
+          <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+          <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+          <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+          <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+          <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+          <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+          <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+          <StatusProperty>Success</StatusProperty>
+          <FailureSamples>3</FailureSamples>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Web.Certificate" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Certificate.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Web.Certificate.AlertMessage">
+          <AlertOnState>Warning</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Watcher']$</AlertParameter1>
+            <AlertParameter2>$Data/Context/Property[@Name='Destination']$</AlertParameter2>
+            <AlertParameter3>$Data/Context/Property[@Name='Port']$</AlertParameter3>
+            <AlertParameter4>$Data/Context/Property[@Name='Url']$</AlertParameter4>
+            <AlertParameter5>$Data/Context/Property[@Name='Stage']$</AlertParameter5>
+            <AlertParameter6>$Data/Context/Property[@Name='Reason']$</AlertParameter6>
+            <AlertParameter7>$Data/Context/Property[@Name='Protocol']$</AlertParameter7>
+            <AlertParameter8>$Data/Context/Property[@Name='TlsProtocol']$</AlertParameter8>
+            <AlertParameter9>$Data/Context/Property[@Name='CertificateDetails']$</AlertParameter9>
+            <AlertParameter10>$Data/Context/Property[@Name='HttpStatus']$</AlertParameter10>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Warning" MonitorTypeStateID="Warning" HealthState="Warning"/>
+          <OperationalState ID="Critical" MonitorTypeStateID="Critical" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>300</IntervalSeconds>
+          <TimeoutSeconds>90</TimeoutSeconds>
+          <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+          <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+          <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+          <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+          <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+          <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+          <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+          <WarningDays>30</WarningDays>
+          <CriticalDays>7</CriticalDays>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Execution" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Availability.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Execution.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Watcher']$</AlertParameter1>
+            <AlertParameter2>$Data/Context/Property[@Name='Destination']$</AlertParameter2>
+            <AlertParameter3>$Data/Context/Property[@Name='Port']$</AlertParameter3>
+            <AlertParameter4>$Data/Context/Property[@Name='Url']$</AlertParameter4>
+            <AlertParameter5>$Data/Context/Property[@Name='Stage']$</AlertParameter5>
+            <AlertParameter6>$Data/Context/Property[@Name='Reason']$</AlertParameter6>
+            <AlertParameter7>$Data/Context/Property[@Name='Protocol']$</AlertParameter7>
+            <AlertParameter8>$Data/Context/Property[@Name='TlsProtocol']$</AlertParameter8>
+            <AlertParameter9>$Data/Context/Property[@Name='CertificateDetails']$</AlertParameter9>
+            <AlertParameter10>$Data/Context/Property[@Name='HttpStatus']$</AlertParameter10>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Failed" MonitorTypeStateID="Failed" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>300</IntervalSeconds>
+          <TimeoutSeconds>90</TimeoutSeconds>
+          <NetworkTimeoutSeconds>15</NetworkTimeoutSeconds>
+          <Kind>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Kind$</Kind>
+          <Destination>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Destination$</Destination>
+          <Port>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Port$</Port>
+          <Url>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/Url$</Url>
+          <ExpectedStatus>$Target/Property[Type="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint"]/ExpectedStatus$</ExpectedStatus>
+          <Watcher>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Watcher>
+          <StatusProperty>ExecutionHealthy</StatusProperty>
+          <FailureSamples>3</FailureSamples>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Central.Discovery" Accessibility="Public" Enabled="true" Target="SC!Microsoft.SystemCenter.AllManagementServersPool" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="true" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Central.Health.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Central.Discovery.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Details']$</AlertParameter1>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Failed" MonitorTypeStateID="Failed" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>900</IntervalSeconds>
+          <TimeoutSeconds>180</TimeoutSeconds>
+          <MaxTransactions>2000</MaxTransactions>
+          <HealthCheck>DiscoveryHealthy</HealthCheck>
+        </Configuration>
+      </UnitMonitor>
+      <UnitMonitor ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Central.Configuration" Accessibility="Public" Enabled="true" Target="SC!Microsoft.SystemCenter.AllManagementServersPool" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="true" Priority="Normal" TypeID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Central.Health.Type" ConfirmDelivery="false">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Central.Configuration.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>MatchMonitorHealth</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/Property[@Name='Details']$</AlertParameter1>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success"/>
+          <OperationalState ID="Failed" MonitorTypeStateID="Failed" HealthState="Error"/>
+        </OperationalStates>
+        <Configuration>
+          <IntervalSeconds>900</IntervalSeconds>
+          <TimeoutSeconds>180</TimeoutSeconds>
+          <MaxTransactions>2000</MaxTransactions>
+          <HealthCheck>ConfigurationHealthy</HealthCheck>
+        </Configuration>
+      </UnitMonitor>
+    </Monitors>
+  <Overrides>
+      <MonitorPropertyOverride ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Negotiation.Default.NoAlert" Context="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" Enforced="false" Monitor="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Negotiation" Property="GenerateAlert">
+        <Value>false</Value>
+      </MonitorPropertyOverride>
+      <MonitorPropertyOverride ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tcp.Default.NoAlert" Context="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" Enforced="false" Monitor="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tcp" Property="GenerateAlert">
+        <Value>false</Value>
+      </MonitorPropertyOverride>
+      <MonitorPropertyOverride ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tls.Default.NoAlert" Context="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" Enforced="false" Monitor="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tls" Property="GenerateAlert">
+        <Value>false</Value>
+      </MonitorPropertyOverride>
+    </Overrides></Monitoring>
+  <Presentation>
+    <Views>
+      <View ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.Performance.RDP" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" TypeID="SC!Microsoft.SystemCenter.PerformanceViewType" Visible="true">
+        <Category>Operations</Category>
+        <Criteria>
+          <RuleList>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.TcpMs"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.NegotiationMs"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.TlsMs"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.TotalMs"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.Success"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.CertificateDays"]$</Rule>
+          </RuleList>
+        </Criteria>
+      </View>
+      <View ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.Performance.Gateway" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint" TypeID="SC!Microsoft.SystemCenter.PerformanceViewType" Visible="true">
+        <Category>Operations</Category>
+        <Criteria>
+          <RuleList>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.HttpMs"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.TotalMs"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.Success"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.CertificateDays"]$</Rule>
+          </RuleList>
+        </Criteria>
+      </View>
+      <View ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.Performance.Web" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint" TypeID="SC!Microsoft.SystemCenter.PerformanceViewType" Visible="true">
+        <Category>Operations</Category>
+        <Criteria>
+          <RuleList>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.HttpMs"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.TotalMs"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.Success"]$</Rule>
+            <Rule>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.CertificateDays"]$</Rule>
+          </RuleList>
+        </Criteria>
+      </View>
+      <View ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.RDP" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" TypeID="SC!Microsoft.SystemCenter.StateViewType" Visible="true">
+        <Category>Operations</Category>
+        <Criteria/>
+      </View>
+      <View ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.Gateway" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint" TypeID="SC!Microsoft.SystemCenter.StateViewType" Visible="true">
+        <Category>Operations</Category>
+        <Criteria/>
+      </View>
+      <View ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.Web" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint" TypeID="SC!Microsoft.SystemCenter.StateViewType" Visible="true">
+        <Category>Operations</Category>
+        <Criteria/>
+      </View>
+      <View ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.Watchers" Accessibility="Public" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Watcher" TypeID="SC!Microsoft.SystemCenter.StateViewType" Visible="true">
+        <Category>Operations</Category>
+        <Criteria/>
+      </View>
+    </Views>
+    <Folders>
+      <Folder ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Folder" Accessibility="Public" ParentFolder="SC!Microsoft.SystemCenter.Monitoring.ViewFolder.Root"/>
+    </Folders>
+    <FolderItems>
+      <FolderItem ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.Performance.RDP" Folder="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Folder" ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.FolderItem.1"/>
+      <FolderItem ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.Performance.Gateway" Folder="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Folder" ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.FolderItem.2"/>
+      <FolderItem ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.Performance.Web" Folder="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Folder" ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.FolderItem.3"/>
+      <FolderItem ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.RDP" Folder="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Folder" ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.FolderItem.4"/>
+      <FolderItem ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.Gateway" Folder="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Folder" ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.FolderItem.5"/>
+      <FolderItem ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.Web" Folder="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Folder" ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.FolderItem.6"/>
+      <FolderItem ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.Watchers" Folder="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Folder" ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.FolderItem.7"/>
+    </FolderItems>
+    <StringResources>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Availability.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tcp.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Negotiation.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tls.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Certificate.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Gateway.Availability.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Gateway.Certificate.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Web.Availability.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Web.Certificate.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Execution.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Central.Discovery.AlertMessage"/>
+      <StringResource ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Central.Configuration.AlertMessage"/>
+    </StringResources>
+  </Presentation>
+  <LanguagePacks>
+    <LanguagePack ID="ENU" IsDefault="true">
+      <DisplayStrings>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring">
+          <Name>Remote Desktop Services Synthetic Monitoring</Name>
+          <Description>Credential-free remote RDP negotiation, TLS and HTTPS checks from SCOM group-managed watcher nodes. No external endpoint files.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Watcher">
+          <Name>RDS Synthetic Watcher Node</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint">
+          <Name>RDS Synthetic Endpoint</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" SubElementID="EndpointId">
+          <Name>EndpointId</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" SubElementID="WatcherName">
+          <Name>WatcherName</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" SubElementID="Kind">
+          <Name>Kind</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" SubElementID="Destination">
+          <Name>Destination</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" SubElementID="Port">
+          <Name>Port</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" SubElementID="Url">
+          <Name>Url</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" SubElementID="ExpectedStatus">
+          <Name>ExpectedStatus</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint">
+          <Name>RDS Synthetic RDP Endpoint</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint">
+          <Name>RDS Synthetic Gateway Endpoint</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint">
+          <Name>RDS Synthetic Web Endpoint</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Watchers">
+          <Name>RDS Synthetic – Watcher Nodes</Name>
+          <Description>Select direct Windows Computer objects for watchers; native RDS role membership for destination groups. Edit explicit inclusions/exclusions in Authoring &gt; Groups.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.SessionHosts">
+          <Name>RDS Synthetic – Session Hosts</Name>
+          <Description>Select direct Windows Computer objects for watchers; native RDS role membership for destination groups. Edit explicit inclusions/exclusions in Authoring &gt; Groups.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Gateways">
+          <Name>RDS Synthetic – Gateways</Name>
+          <Description>Select direct Windows Computer objects for watchers; native RDS role membership for destination groups. Edit explicit inclusions/exclusions in Authoring &gt; Groups.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.WebAccess">
+          <Name>RDS Synthetic – Web Access</Name>
+          <Description>Select direct Windows Computer objects for watchers; native RDS role membership for destination groups. Edit explicit inclusions/exclusions in Authoring &gt; Groups.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RunAs.CentralSdk">
+          <Name>RDS Synthetic Central SDK Read Account</Name>
+          <Description>Optional Windows Run As account with read access to all four groups, RDS roles and agent inventory. Distribute only to eligible management servers.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.Watchers">
+          <Name>Populate RDS Synthetic – Watcher Nodes</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.SessionHosts">
+          <Name>Populate RDS Synthetic – Session Hosts</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.Gateways">
+          <Name>Populate RDS Synthetic – Gateways</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.WebAccess">
+          <Name>Populate RDS Synthetic – Web Access</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Discover.CentralWatcherEndpoints">
+          <Name>Discover RDS Synthetic Watcher and Endpoints (Central)</Name>
+          <Description>Enabled by default. Runs on All Management Servers resource pool; requires SDK read access. An empty watcher group is a valid empty snapshot. Publishes only after successful enumeration.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Availability">
+          <Name>RDP Synthetic Transaction Availability</Name>
+          <Description>Three consecutive failed samples by default; next successful sample resets. Unattempted stages do not reset state.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Availability.AlertMessage">
+          <Name>RDP Synthetic Transaction Availability</Name>
+          <Description>Watcher: {0}
+Destination: {1}:{2}
+URL: {3}
+Stage: {4}
+Reason: {5}
+Negotiated security: {6}
+TLS protocol: {7}
+Certificate: {8}
+HTTP status: {9}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tcp">
+          <Name>RDP TCP Port Availability</Name>
+          <Description>Enabled by default; alert generation disabled by a non-enforced override. Three failed samples by default; a successful sample resets. Unattempted stages leave state unchanged.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tcp.AlertMessage">
+          <Name>RDP TCP Port Availability</Name>
+          <Description>Watcher: {0}
+Destination: {1}:{2}
+URL: {3}
+Stage: {4}
+Reason: {5}
+Negotiated security: {6}
+TLS protocol: {7}
+Certificate: {8}
+HTTP status: {9}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Negotiation">
+          <Name>RDP Protocol Negotiation Availability</Name>
+          <Description>Enabled by default; alert generation disabled by a non-enforced override. Three failed samples by default; a successful sample resets. Unattempted stages leave state unchanged.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Negotiation.AlertMessage">
+          <Name>RDP Protocol Negotiation Availability</Name>
+          <Description>Watcher: {0}
+Destination: {1}:{2}
+URL: {3}
+Stage: {4}
+Reason: {5}
+Negotiated security: {6}
+TLS protocol: {7}
+Certificate: {8}
+HTTP status: {9}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tls">
+          <Name>RDP TLS Handshake Availability</Name>
+          <Description>Enabled by default; alert generation disabled by a non-enforced override. Three failed samples by default; a successful sample resets. Unattempted stages leave state unchanged.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tls.AlertMessage">
+          <Name>RDP TLS Handshake Availability</Name>
+          <Description>Watcher: {0}
+Destination: {1}:{2}
+URL: {3}
+Stage: {4}
+Reason: {5}
+Negotiated security: {6}
+TLS protocol: {7}
+Certificate: {8}
+HTTP status: {9}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Certificate">
+          <Name>RDP Certificate Validity</Name>
+          <Description>Certificate trust/name/validity and expiration. No certificate sample leaves the previous state unchanged.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Certificate.AlertMessage">
+          <Name>RDP Certificate Validity</Name>
+          <Description>Watcher: {0}
+Destination: {1}:{2}
+URL: {3}
+Stage: {4}
+Reason: {5}
+Negotiated security: {6}
+TLS protocol: {7}
+Certificate: {8}
+HTTP status: {9}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Gateway.Availability">
+          <Name>RD Gateway HTTPS Availability</Name>
+          <Description>Three consecutive failed samples by default; next successful sample resets. Unattempted stages do not reset state.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Gateway.Availability.AlertMessage">
+          <Name>RD Gateway HTTPS Availability</Name>
+          <Description>Watcher: {0}
+Destination: {1}:{2}
+URL: {3}
+Stage: {4}
+Reason: {5}
+Negotiated security: {6}
+TLS protocol: {7}
+Certificate: {8}
+HTTP status: {9}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Gateway.Certificate">
+          <Name>RD Gateway HTTPS Certificate Validity</Name>
+          <Description>Certificate trust/name/validity and expiration. No certificate sample leaves the previous state unchanged.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Gateway.Certificate.AlertMessage">
+          <Name>RD Gateway HTTPS Certificate Validity</Name>
+          <Description>Watcher: {0}
+Destination: {1}:{2}
+URL: {3}
+Stage: {4}
+Reason: {5}
+Negotiated security: {6}
+TLS protocol: {7}
+Certificate: {8}
+HTTP status: {9}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Web.Availability">
+          <Name>RD Web Access HTTPS Availability</Name>
+          <Description>Three consecutive failed samples by default; next successful sample resets. Unattempted stages do not reset state.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Web.Availability.AlertMessage">
+          <Name>RD Web Access HTTPS Availability</Name>
+          <Description>Watcher: {0}
+Destination: {1}:{2}
+URL: {3}
+Stage: {4}
+Reason: {5}
+Negotiated security: {6}
+TLS protocol: {7}
+Certificate: {8}
+HTTP status: {9}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Web.Certificate">
+          <Name>RD Web Access HTTPS Certificate Validity</Name>
+          <Description>Certificate trust/name/validity and expiration. No certificate sample leaves the previous state unchanged.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Web.Certificate.AlertMessage">
+          <Name>RD Web Access HTTPS Certificate Validity</Name>
+          <Description>Watcher: {0}
+Destination: {1}:{2}
+URL: {3}
+Stage: {4}
+Reason: {5}
+Negotiated security: {6}
+TLS protocol: {7}
+Certificate: {8}
+HTTP status: {9}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.TcpMs">
+          <Name>TCP Connection Time (ms) - RDP</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.NegotiationMs">
+          <Name>RDP Negotiation Time (ms) - RDP</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.TlsMs">
+          <Name>TLS Handshake Time (ms) - RDP</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.TotalMs">
+          <Name>Total Transaction Time (ms) - RDP</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.Success">
+          <Name>Transaction Success - RDP</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.RDP.CertificateDays">
+          <Name>Certificate Days Remaining - RDP</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.HttpMs">
+          <Name>HTTPS Response Time (ms) - Gateway</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.TotalMs">
+          <Name>Total Transaction Time (ms) - Gateway</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.Success">
+          <Name>Transaction Success - Gateway</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Gateway.CertificateDays">
+          <Name>Certificate Days Remaining - Gateway</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.HttpMs">
+          <Name>HTTPS Response Time (ms) - Web</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.TotalMs">
+          <Name>Total Transaction Time (ms) - Web</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.Success">
+          <Name>Transaction Success - Web</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Rule.Web.CertificateDays">
+          <Name>Certificate Days Remaining - Web</Name>
+          <Description>Collect successful stage durations or transaction results to operational and data warehouse databases.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Execution">
+          <Name>Synthetic Transaction Execution Health</Name>
+          <Description>Three consecutive failed samples by default; next successful sample resets. Unattempted stages do not reset state.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Execution.AlertMessage">
+          <Name>Synthetic Transaction Execution Health</Name>
+          <Description>Watcher: {0}
+Destination: {1}:{2}
+URL: {3}
+Stage: {4}
+Reason: {5}
+Negotiated security: {6}
+TLS protocol: {7}
+Certificate: {8}
+HTTP status: {9}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Central.Discovery">
+          <Name>Synthetic Transaction Discovery Health</Name>
+          <Description>Enabled by default. Two unsuccessful samples; recovers on next successful sample. Empty watcher membership is valid; SDK errors and stale transaction objects remain detectable.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Central.Discovery.AlertMessage">
+          <Name>Synthetic Transaction Discovery Health</Name>
+          <Description>Central synthetic configuration/discovery check: {0}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Central.Configuration">
+          <Name>Synthetic Watcher Configuration Health</Name>
+          <Description>Enabled by default. An empty watcher group is intentional and healthy. A populated watcher group without eligible remote pairs is unhealthy after two failed samples.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Central.Configuration.AlertMessage">
+          <Name>Synthetic Watcher Configuration Health</Name>
+          <Description>Central synthetic configuration/discovery check: {0}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.Performance.RDP">
+          <Name>RDP Synthetic Performance</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.Performance.Gateway">
+          <Name>RD Gateway HTTPS Performance</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.Performance.Web">
+          <Name>RD Web Access HTTPS Performance</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.RDP">
+          <Name>RDP Synthetic State</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.Gateway">
+          <Name>RD Gateway Synthetic State</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.Web">
+          <Name>RD Web Access Synthetic State</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.View.State.Watchers">
+          <Name>RDS Synthetic Watcher State</Name>
+        </DisplayString>
+        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Folder">
+          <Name>RDS Synthetic Monitoring</Name>
+        </DisplayString>
+      <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Negotiation.Default.NoAlert"><Name>Default: suppress Negotiation stage alerts</Name><Description>Non-enforced default. Edit or supersede this override to enable stage-specific alerts.</Description></DisplayString><DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tcp.Default.NoAlert"><Name>Default: suppress Tcp stage alerts</Name><Description>Non-enforced default. Edit or supersede this override to enable stage-specific alerts.</Description></DisplayString><DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Tls.Default.NoAlert"><Name>Default: suppress Tls stage alerts</Name><Description>Non-enforced default. Edit or supersede this override to enable stage-specific alerts.</Description></DisplayString></DisplayStrings>
+    </LanguagePack>
+  </LanguagePacks>
+</ManagementPack>
