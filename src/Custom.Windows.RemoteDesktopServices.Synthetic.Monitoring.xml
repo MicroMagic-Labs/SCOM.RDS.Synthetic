@@ -3,7 +3,7 @@
   <Manifest>
     <Identity>
       <ID>Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring</ID>
-      <Version>1.1.0.2</Version>
+      <Version>1.2.0.0</Version>
     </Identity>
     <Name>Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring</Name>
     <References>
@@ -37,21 +37,6 @@
         <Version>6.1.7221.0</Version>
         <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
       </Reference>
-      <Reference Alias="SCIGL">
-        <ID>Microsoft.SystemCenter.InstanceGroup.Library</ID>
-        <Version>6.1.7221.0</Version>
-        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
-      </Reference>
-      <Reference Alias="RDS">
-        <ID>Microsoft.Windows.Server.2016.RemoteDesktopServices</ID>
-        <Version>10.0.6.0</Version>
-        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
-      </Reference>
-      <Reference Alias="RDSLibrary">
-        <ID>Microsoft.Windows.Server.RemoteDesktopServices.Library</ID>
-        <Version>10.0.6.0</Version>
-        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
-      </Reference>
     </References>
   </Manifest>
   <TypeDefinitions>
@@ -70,10 +55,6 @@
         <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RdpEndpoint" Accessibility="Public" Abstract="false" Base="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" Hosted="true" Singleton="false" Extension="false"/>
         <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.GatewayEndpoint" Accessibility="Public" Abstract="false" Base="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" Hosted="true" Singleton="false" Extension="false"/>
         <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint" Accessibility="Public" Abstract="false" Base="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Endpoint" Hosted="true" Singleton="false" Extension="false"/>
-        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Watchers" Accessibility="Public" Abstract="false" Base="SCIGL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false"/>
-        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.SessionHosts" Accessibility="Public" Abstract="false" Base="SCIGL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false"/>
-        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Gateways" Accessibility="Public" Abstract="false" Base="SCIGL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false"/>
-        <ClassType ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.WebAccess" Accessibility="Public" Abstract="false" Base="SCIGL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false"/>
       </ClassTypes>
     </EntityTypes>
     <SecureReferences>
@@ -337,10 +318,11 @@ function Get-Value($Object,[string]$Name) {
     return ''
 }
 function Read-Group([string]$Suffix) {
-    $c=@(Get-SCOMClass -Name "$prefix.Group.$Suffix" -ErrorAction Stop)
-    if($c.Count -ne 1){throw "Cannot resolve group class $prefix.Group.$Suffix"}
+    $groupId="MicroMagic.SCOM.RDS.Synthetic.Configuration.Group.$Suffix"
+    $c=@(Get-SCOMClass -Name $groupId -ErrorAction Stop)
+    if($c.Count -ne 1){throw "Cannot resolve configuration group $groupId. Import the RDS Synthetic Monitoring - Configuration MP and verify SDK access."}
     $g=@(Get-SCOMClassInstance -Class $c[0] -ErrorAction Stop)
-    if($g.Count -ne 1){throw "Expected exactly one group: $prefix.Group.$Suffix; found $($g.Count)"}
+    if($g.Count -ne 1){throw "Expected exactly one configuration group: $groupId; found $($g.Count). Check the configuration MP and allow group discovery to complete."}
     # Only direct group members; no implicit expansion of nested groups or hosted objects.
     @($g[0].GetRelatedMonitoringObjects([Microsoft.EnterpriseManagement.Common.TraversalDepth]::OneLevel))
 }
@@ -355,8 +337,14 @@ function Get-Plan {
     }
     $null=New-SCOMManagementGroupConnection -ComputerName localhost -ErrorAction Stop
     # A successfully read empty watcher group is an intentional opt-out.
-    # Skip destination validation until monitoring has been configured.
-    $watcherMembers=@(Read-Group Watchers)
+    # Skip destination member validation until monitoring has been configured.
+    # Resolve all four configuration groups before accepting an empty watcher group.
+    # A missing group is a configuration/SDK error, not a deliberate opt-out.
+    $groupMembers=@{}
+    foreach($suffix in @('Watchers','SessionHosts','Gateways','WebAccess')){
+        $groupMembers[$suffix]=@(Read-Group $suffix)
+    }
+    $watcherMembers=@($groupMembers['Watchers'])
     if($watcherMembers.Count -eq 0){return [pscustomobject]@{Watchers=@();Endpoints=@();Pairs=@()}}
     # DNSHostName is a cmdlet parameter, not a guaranteed SDK output property.
     # Prefer actual identity properties and use DisplayName as a compatibility fallback.
@@ -391,7 +379,7 @@ function Get-Plan {
     }
     $endpoints=@{}
     foreach($spec in @(@{Group='SessionHosts';Kind='RDP';Role='RDSessionHost';Port=3389;Url='-';Codes='-'},@{Group='Gateways';Kind='Gateway';Role='RDGateway';Port=443;Url='/rpc/rpcproxy.dll';Codes='200,301,302,401,405'},@{Group='WebAccess';Kind='Web';Role='RDWebAccess';Port=443;Url='/RDWeb/Pages/en-US/login.aspx';Codes='200,301,302'})){
-        foreach($member in @(Read-Group $spec.Group)){
+        foreach($member in @($groupMembers[$spec.Group])){
             # Role Host is populated by the original RDS discoveries. Explicit Windows Computer
             # members are supported in any destination group as an opt-in escape hatch.
             $n=Get-Value $member Host
@@ -407,7 +395,7 @@ function Get-Plan {
 }
 try {
     if($Mode -eq 'Discovery'){
-        $null=$api.LogScriptEvent($scriptName,19402,0,"v1.1.0.2 discovery started on $env:COMPUTERNAME as $([Security.Principal.WindowsIdentity]::GetCurrent().Name).")
+        $null=$api.LogScriptEvent($scriptName,19402,0,"v1.2.0.0 discovery started on $env:COMPUTERNAME as $([Security.Principal.WindowsIdentity]::GetCurrent().Name).")
     }
     $plan=Get-Plan
     if($Mode -eq 'Health'){
@@ -520,10 +508,11 @@ function Get-Value($Object,[string]$Name) {
     return ''
 }
 function Read-Group([string]$Suffix) {
-    $c=@(Get-SCOMClass -Name "$prefix.Group.$Suffix" -ErrorAction Stop)
-    if($c.Count -ne 1){throw "Cannot resolve group class $prefix.Group.$Suffix"}
+    $groupId="MicroMagic.SCOM.RDS.Synthetic.Configuration.Group.$Suffix"
+    $c=@(Get-SCOMClass -Name $groupId -ErrorAction Stop)
+    if($c.Count -ne 1){throw "Cannot resolve configuration group $groupId. Import the RDS Synthetic Monitoring - Configuration MP and verify SDK access."}
     $g=@(Get-SCOMClassInstance -Class $c[0] -ErrorAction Stop)
-    if($g.Count -ne 1){throw "Expected exactly one group: $prefix.Group.$Suffix; found $($g.Count)"}
+    if($g.Count -ne 1){throw "Expected exactly one configuration group: $groupId; found $($g.Count). Check the configuration MP and allow group discovery to complete."}
     # Only direct group members; no implicit expansion of nested groups or hosted objects.
     @($g[0].GetRelatedMonitoringObjects([Microsoft.EnterpriseManagement.Common.TraversalDepth]::OneLevel))
 }
@@ -538,8 +527,14 @@ function Get-Plan {
     }
     $null=New-SCOMManagementGroupConnection -ComputerName localhost -ErrorAction Stop
     # A successfully read empty watcher group is an intentional opt-out.
-    # Skip destination validation until monitoring has been configured.
-    $watcherMembers=@(Read-Group Watchers)
+    # Skip destination member validation until monitoring has been configured.
+    # Resolve all four configuration groups before accepting an empty watcher group.
+    # A missing group is a configuration/SDK error, not a deliberate opt-out.
+    $groupMembers=@{}
+    foreach($suffix in @('Watchers','SessionHosts','Gateways','WebAccess')){
+        $groupMembers[$suffix]=@(Read-Group $suffix)
+    }
+    $watcherMembers=@($groupMembers['Watchers'])
     if($watcherMembers.Count -eq 0){return [pscustomobject]@{Watchers=@();Endpoints=@();Pairs=@()}}
     # DNSHostName is a cmdlet parameter, not a guaranteed SDK output property.
     # Prefer actual identity properties and use DisplayName as a compatibility fallback.
@@ -574,7 +569,7 @@ function Get-Plan {
     }
     $endpoints=@{}
     foreach($spec in @(@{Group='SessionHosts';Kind='RDP';Role='RDSessionHost';Port=3389;Url='-';Codes='-'},@{Group='Gateways';Kind='Gateway';Role='RDGateway';Port=443;Url='/rpc/rpcproxy.dll';Codes='200,301,302,401,405'},@{Group='WebAccess';Kind='Web';Role='RDWebAccess';Port=443;Url='/RDWeb/Pages/en-US/login.aspx';Codes='200,301,302'})){
-        foreach($member in @(Read-Group $spec.Group)){
+        foreach($member in @($groupMembers[$spec.Group])){
             # Role Host is populated by the original RDS discoveries. Explicit Windows Computer
             # members are supported in any destination group as an opt-in escape hatch.
             $n=Get-Value $member Host
@@ -590,7 +585,7 @@ function Get-Plan {
 }
 try {
     if($Mode -eq 'Discovery'){
-        $null=$api.LogScriptEvent($scriptName,19402,0,"v1.1.0.2 discovery started on $env:COMPUTERNAME as $([Security.Principal.WindowsIdentity]::GetCurrent().Name).")
+        $null=$api.LogScriptEvent($scriptName,19402,0,"v1.2.0.0 discovery started on $env:COMPUTERNAME as $([Security.Principal.WindowsIdentity]::GetCurrent().Name).")
     }
     $plan=Get-Plan
     if($Mode -eq 'Health'){
@@ -1035,81 +1030,6 @@ try {
   </TypeDefinitions>
   <Monitoring>
     <Discoveries>
-      <Discovery ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.Watchers" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Watchers" ConfirmDelivery="false" Remotable="true" Priority="Normal">
-        <Category>Discovery</Category>
-        <DiscoveryTypes>
-          <DiscoveryRelationship TypeID="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"/>
-        </DiscoveryTypes>
-        <DataSource ID="DS" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
-          <RuleId>$MPElement$</RuleId>
-          <GroupInstanceId>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Watchers"]$</GroupInstanceId>
-          <MembershipRules>
-            <MembershipRule>
-              <MonitoringClass>$MPElement[Name="Windows!Microsoft.Windows.Computer"]$</MonitoringClass>
-              <RelationshipClass>$MPElement[Name="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
-              <Expression>
-                <SimpleExpression>
-                  <ValueExpression>
-                    <Property>$MPElement[Name="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Property>
-                  </ValueExpression>
-                  <Operator>Equal</Operator>
-                  <ValueExpression>
-                    <Value>__RDS_SYNTHETIC_NO_WATCHER__</Value>
-                  </ValueExpression>
-                </SimpleExpression>
-              </Expression>
-            </MembershipRule>
-          </MembershipRules>
-        </DataSource>
-      </Discovery>
-      <Discovery ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.SessionHosts" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.SessionHosts" ConfirmDelivery="false" Remotable="true" Priority="Normal">
-        <Category>Discovery</Category>
-        <DiscoveryTypes>
-          <DiscoveryRelationship TypeID="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"/>
-        </DiscoveryTypes>
-        <DataSource ID="DS" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
-          <RuleId>$MPElement$</RuleId>
-          <GroupInstanceId>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.SessionHosts"]$</GroupInstanceId>
-          <MembershipRules>
-            <MembershipRule>
-              <MonitoringClass>$MPElement[Name="RDS!Microsoft.Windows.Server.10.0.RemoteDesktopServicesRole.Service.RDSessionHost"]$</MonitoringClass>
-              <RelationshipClass>$MPElement[Name="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
-            </MembershipRule>
-          </MembershipRules>
-        </DataSource>
-      </Discovery>
-      <Discovery ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.Gateways" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Gateways" ConfirmDelivery="false" Remotable="true" Priority="Normal">
-        <Category>Discovery</Category>
-        <DiscoveryTypes>
-          <DiscoveryRelationship TypeID="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"/>
-        </DiscoveryTypes>
-        <DataSource ID="DS" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
-          <RuleId>$MPElement$</RuleId>
-          <GroupInstanceId>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Gateways"]$</GroupInstanceId>
-          <MembershipRules>
-            <MembershipRule>
-              <MonitoringClass>$MPElement[Name="RDS!Microsoft.Windows.Server.10.0.RemoteDesktopServicesRole.Service.RDGateway"]$</MonitoringClass>
-              <RelationshipClass>$MPElement[Name="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
-            </MembershipRule>
-          </MembershipRules>
-        </DataSource>
-      </Discovery>
-      <Discovery ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.WebAccess" Enabled="true" Target="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.WebAccess" ConfirmDelivery="false" Remotable="true" Priority="Normal">
-        <Category>Discovery</Category>
-        <DiscoveryTypes>
-          <DiscoveryRelationship TypeID="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"/>
-        </DiscoveryTypes>
-        <DataSource ID="DS" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
-          <RuleId>$MPElement$</RuleId>
-          <GroupInstanceId>$MPElement[Name="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.WebAccess"]$</GroupInstanceId>
-          <MembershipRules>
-            <MembershipRule>
-              <MonitoringClass>$MPElement[Name="RDS!Microsoft.Windows.Server.10.0.RemoteDesktopServicesRole.Service.RDWebAccess"]$</MonitoringClass>
-              <RelationshipClass>$MPElement[Name="SCIGL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
-            </MembershipRule>
-          </MembershipRules>
-        </DataSource>
-      </Discovery>
       <Discovery ID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Discover.CentralWatcherEndpoints" Enabled="true" Target="SC!Microsoft.SystemCenter.AllManagementServersPool" ConfirmDelivery="false" Remotable="true" Priority="Normal">
         <Category>Discovery</Category>
         <DiscoveryTypes>
@@ -2076,7 +1996,7 @@ try {
       <DisplayStrings>
         <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring">
           <Name>Remote Desktop Services Synthetic Monitoring</Name>
-          <Description>Credential-free remote RDP negotiation, TLS and HTTPS checks from SCOM group-managed watcher nodes. No external endpoint files.</Description>
+          <Description>Credential-free remote RDP negotiation, TLS and HTTPS checks from SCOM group-managed watcher nodes. Requires the separate unsealed RDS Synthetic Monitoring - Configuration MP.</Description>
         </DisplayString>
         <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Watcher">
           <Name>RDS Synthetic Watcher Node</Name>
@@ -2114,41 +2034,13 @@ try {
         <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.WebEndpoint">
           <Name>RDS Synthetic Web Endpoint</Name>
         </DisplayString>
-        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Watchers">
-          <Name>RDS Synthetic – Watcher Nodes</Name>
-          <Description>Select direct Windows Computer objects for watchers; native RDS role membership for destination groups. Edit explicit inclusions/exclusions in Authoring &gt; Groups.</Description>
-        </DisplayString>
-        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.SessionHosts">
-          <Name>RDS Synthetic – Session Hosts</Name>
-          <Description>Select direct Windows Computer objects for watchers; native RDS role membership for destination groups. Edit explicit inclusions/exclusions in Authoring &gt; Groups.</Description>
-        </DisplayString>
-        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Gateways">
-          <Name>RDS Synthetic – Gateways</Name>
-          <Description>Select direct Windows Computer objects for watchers; native RDS role membership for destination groups. Edit explicit inclusions/exclusions in Authoring &gt; Groups.</Description>
-        </DisplayString>
-        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.WebAccess">
-          <Name>RDS Synthetic – Web Access</Name>
-          <Description>Select direct Windows Computer objects for watchers; native RDS role membership for destination groups. Edit explicit inclusions/exclusions in Authoring &gt; Groups.</Description>
-        </DisplayString>
         <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.RunAs.CentralSdk">
           <Name>RDS Synthetic Central SDK Read Account</Name>
           <Description>Optional Windows Run As account with read access to all four groups, RDS roles and agent inventory. Distribute only to eligible management servers.</Description>
         </DisplayString>
-        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.Watchers">
-          <Name>Populate RDS Synthetic – Watcher Nodes</Name>
-        </DisplayString>
-        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.SessionHosts">
-          <Name>Populate RDS Synthetic – Session Hosts</Name>
-        </DisplayString>
-        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.Gateways">
-          <Name>Populate RDS Synthetic – Gateways</Name>
-        </DisplayString>
-        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Group.Discovery.WebAccess">
-          <Name>Populate RDS Synthetic – Web Access</Name>
-        </DisplayString>
         <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Discover.CentralWatcherEndpoints">
           <Name>Discover RDS Synthetic Watcher and Endpoints (Central)</Name>
-          <Description>Enabled by default. Runs on All Management Servers resource pool; requires SDK read access. An empty watcher group is a valid empty snapshot. Publishes only after successful enumeration.</Description>
+          <Description>Enabled by default. Runs on All Management Servers resource pool; requires SDK read access. Requires the separate unsealed Configuration MP. An empty watcher group is a valid empty snapshot only after all four groups resolve. Publishes only after successful enumeration.</Description>
         </DisplayString>
         <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.Monitor.Rdp.Availability">
           <Name>RDP Synthetic Transaction Availability</Name>

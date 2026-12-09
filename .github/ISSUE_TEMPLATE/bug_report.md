@@ -6,7 +6,9 @@ labels: ""
 assignees: ""
 ---
 
-**MP version:**
+**Monitoring engine version / sealed or unsealed:**
+
+**Configuration MP version and group member counts:**
 
 **SCOM version / update rollup:**
 

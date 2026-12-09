@@ -1,6 +1,6 @@
 # Remote Desktop Services Synthetic Monitoring — administration guide
 
-**MicroMagic | Source version 1.1.0.2 | Pre-release**
+**MicroMagic | Source version 1.2.0.0 | Pre-release**
 
 ## Why this management pack exists
 
@@ -24,17 +24,39 @@ By default, availability monitors require three failed samples, and certificate 
 | --- | --- | --- |
 | Rules | 14 | 14 |
 | Unit monitors | 12 | 12 |
-| Discoveries | 5 | 5 |
+| Engine discovery | 1 | 1 |
+| Configuration group discoveries | 4 | 4 |
 
-3 enabled monitors have alert generation disabled by default.
+Three enabled monitors have alert generation disabled by default. The configuration pack starts with an empty watcher group, so endpoint probes do not run until you opt in.
+
+## Two management packs, one monitoring solution
+
+The monitoring engine and the groups now live in separate packs. That means you can add or remove a watcher without changing the monitoring code, and future compatible upgrades to the sealed engine can leave your local group configuration alone.
+
+| Pack | Version | How it is used |
+| --- | --- | --- |
+| Remote Desktop Services Synthetic Monitoring | 1.2.0.0 | Monitoring engine; intended to be sealed (.mp) |
+| RDS Synthetic Monitoring - Configuration | 1.0.0.0 | Required, editable group configuration (.xml); **keep unsealed** |
+
+The engine finds the four configuration groups by their internal class IDs using the SCOM SDK. It deliberately has no manifest reference to the unsealed pack. Creating new groups with matching display names will not work. Import the supplied configuration XML rather than creating the groups manually.
 
 ## Getting started
 
-Start with the native RDS dependencies, then decide where you want to monitor from. In **Authoring > Groups**, the four groups are designed to hold direct Windows Computer objects for **Watcher Nodes** and native RDS role instances for **Session Hosts**, **Gateways** and **Web Access**.
+1. Import the native RDS prerequisites and allow role discovery to complete. Import the supplied unsealed Configuration MP first, followed by the monitoring engine. For development testing, the engine source XML can be used; the sealed binary is not yet available. Never import both forms of the same engine into the same management group.
+2. In the SCOM console, open **Authoring > Groups** and locate the four supplied groups. Right-click a group, choose **Properties**, and use **Explicit Members** to add individual objects or **Dynamic Members** to review the membership rules. Use **Excluded Members** to narrow coverage. Save changes in the existing Configuration MP; do not create a second group with the same name.
+3. Configure the destination groups before adding watchers. They start with all discovered native RDS roles, so narrow them if you only want a subset.
+4. Add one suitable watcher to begin with. It needs network access to the chosen endpoints. Configure the **RDS Synthetic Central SDK Read Account** Run As profile if required, with SDK read access to groups, roles and agent inventory, distributed only to eligible management servers.
+5. Open **View Group Members** for each group and check the results. Nested groups are not expanded: the engine expects direct members. All destinations must resolve to agent-managed Windows computers. Self-tests are excluded.
+6. Allow group membership to settle, then allow the central discovery interval (900 seconds by default) and subsequent agent probe cycles (300 seconds by default). Start small before increasing coverage.
 
-For a sealed deployment, group membership must be configured through supported separate overrides or another supported configuration mechanism. This still needs to be validated during sealing; don't assume you can edit a sealed group directly. Configure the Central SDK Run As profile if needed, using least privilege and appropriate distribution to the management servers.
+| Group name in SCOM | What belongs in it | Starting membership |
+| --- | --- | --- |
+| RDS Synthetic – Watcher Nodes | Direct Windows Computer objects: agent-managed computers or management servers | Empty |
+| RDS Synthetic – Session Hosts | Native RD Session Host role objects, or explicitly selected agent-managed Windows Computer objects | All discovered native session host roles |
+| RDS Synthetic – Gateways | Native RD Gateway role objects, or explicitly selected agent-managed Windows Computer objects | All discovered native gateway roles |
+| RDS Synthetic – Web Access | Native RD Web Access role objects, or explicitly selected agent-managed Windows Computer objects | All discovered native web roles |
 
-Here are the default endpoints the probes use:
+An empty watcher group is intentional: no transactions are created. Once you add watchers, the engine builds the watcher-to-destination combinations. If the configuration MP or a required group is missing, discovery reports an error rather than publishing an empty snapshot. The default transaction limit is 2,000.
 
 | Endpoint | Port | Path | Expected HTTP codes |
 | --- | ---: | --- | --- |
@@ -42,11 +64,13 @@ Here are the default endpoints the probes use:
 | RD Gateway | 443 | `/rpc/rpcproxy.dll` | 200, 301, 302, 401, 405 |
 | RD Web | 443 | `/RDWeb/Pages/en-US/login.aspx` | 200, 301, 302 |
 
-You can override the destination, port, URL and expected status where needed. Central discovery runs every 900 seconds and has a 2,000-transaction limit. Start with a few watcher-to-endpoint pairs, give discovery and probes time to run, then explore the state and performance views before scaling up.
+You can override destination, port, URL and expected status where appropriate. In a sealed deployment, keep overrides for the engine in a local unsealed override pack. If an override needs to target one of the unsealed configuration groups, save it in that same Configuration MP rather than referencing it from another unsealed MP. For workflow tuning, prefer endpoint class or instance overrides where appropriate.
+
+See the [configuration guide](Configuration-Guide.md) for troubleshooting, migration and day-to-day administration.
 
 ## Dependencies
 
-Versions referenced in the source manifest; not a tested compatibility matrix.
+Versions referenced in the monitoring engine manifest; not a tested compatibility matrix. The Configuration MP has separate references listed below.
 
 | Alias | Management pack ID | Referenced version |
 | --- | --- | --- |
@@ -56,9 +80,17 @@ Versions referenced in the source manifest; not a tested compatibility matrix.
 | SC | `Microsoft.SystemCenter.Library` | 6.1.7221.0 |
 | DW | `Microsoft.SystemCenter.DataWarehouse.Library` | 6.1.7221.0 |
 | Perf | `System.Performance.Library` | 6.1.7221.0 |
-| SCIGL | `Microsoft.SystemCenter.InstanceGroup.Library` | 6.1.7221.0 |
-| RDS | `Microsoft.Windows.Server.2016.RemoteDesktopServices` | 10.0.6.0 |
-| RDSLibrary | `Microsoft.Windows.Server.RemoteDesktopServices.Library` | 10.0.6.0 |
+
+### Configuration MP dependencies
+
+| Alias | Management pack ID | Referenced version |
+| --- | --- | --- |
+| Windows | Microsoft.Windows.Library | 6.1.7221.0 |
+| System | System.Library | 6.1.7221.0 |
+| SC | Microsoft.SystemCenter.Library | 6.1.7221.0 |
+| SCIGL | Microsoft.SystemCenter.InstanceGroup.Library | 6.1.7221.0 |
+| RDS | Microsoft.Windows.Server.2016.RemoteDesktopServices | 10.0.6.0 |
+| RDSLibrary | Microsoft.Windows.Server.RemoteDesktopServices.Library | 10.0.6.0 |
 
 ## Workflow inventory
 
@@ -100,15 +132,24 @@ IDs below omit common prefix `Custom.Windows.RemoteDesktopServices.Synthetic.Mon
 | Synthetic Transaction Discovery Health | `Monitor.Central.Discovery` | `SC!Microsoft.SystemCenter.AllManagementServersPool` | Yes | IntervalSeconds=900 | Configured; requires enabled monitor |
 | Synthetic Watcher Configuration Health | `Monitor.Central.Configuration` | `SC!Microsoft.SystemCenter.AllManagementServersPool` | Yes | IntervalSeconds=900 | Configured; requires enabled monitor |
 
-### Discoveries (5)
+### Engine discovery (1)
 
 | Display name | ID suffix | Target | Enabled | Key defaults |
 | --- | --- | --- | --- | --- |
-| Populate RDS Synthetic – Watcher Nodes | `Group.Discovery.Watchers` | `Group.Watchers` | Yes | — |
-| Populate RDS Synthetic – Session Hosts | `Group.Discovery.SessionHosts` | `Group.SessionHosts` | Yes | — |
-| Populate RDS Synthetic – Gateways | `Group.Discovery.Gateways` | `Group.Gateways` | Yes | — |
-| Populate RDS Synthetic – Web Access | `Group.Discovery.WebAccess` | `Group.WebAccess` | Yes | — |
 | Discover RDS Synthetic Watcher and Endpoints (Central) | `Discover.CentralWatcherEndpoints` | `SC!Microsoft.SystemCenter.AllManagementServersPool` | Yes | IntervalSeconds=900 |
+
+### Configuration group discoveries (4)
+
+These are in the unsealed Configuration MP, not in the engine. Their ID prefix is `MicroMagic.SCOM.RDS.Synthetic.Configuration.`.
+
+| Discovery ID suffix | Target group ID suffix | Enabled |
+| --- | --- | --- |
+| Group.Discovery.Watchers | Group.Watchers | Yes |
+| Group.Discovery.SessionHosts | Group.SessionHosts | Yes |
+| Group.Discovery.Gateways | Group.Gateways | Yes |
+| Group.Discovery.WebAccess | Group.WebAccess | Yes |
+
+Membership is edited in the SCOM console rather than by changing the engine XML.
 
 ### Tasks and views
 
@@ -154,17 +195,15 @@ Custom parameter declarations and literal workflow defaults. Target-derived valu
 | `Monitor.Execution` | `IntervalSeconds`=`300`; `TimeoutSeconds`=`90`; `NetworkTimeoutSeconds`=`15`; `Port`=target-derived / see XML; `Destination`=target-derived / see XML; `Url`=target-derived / see XML; `ExpectedStatus`=target-derived / see XML; `FailureSamples`=`3` |
 | `Monitor.Central.Discovery` | `IntervalSeconds`=`900`; `TimeoutSeconds`=`180`; `MaxTransactions`=`2000` |
 | `Monitor.Central.Configuration` | `IntervalSeconds`=`900`; `TimeoutSeconds`=`180`; `MaxTransactions`=`2000` |
-| `Group.Discovery.Watchers` | No custom parameters identified; standard SCOM overrides may apply. |
-| `Group.Discovery.SessionHosts` | No custom parameters identified; standard SCOM overrides may apply. |
-| `Group.Discovery.Gateways` | No custom parameters identified; standard SCOM overrides may apply. |
-| `Group.Discovery.WebAccess` | No custom parameters identified; standard SCOM overrides may apply. |
 | `Discover.CentralWatcherEndpoints` | `IntervalSeconds`=`900`; `TimeoutSeconds`=`180`; `MaxTransactions`=`2000` |
 
 ## Upgrades and removal
 
-Before upgrading, back up your overrides, check the dependencies and validate both a clean import and an in-place upgrade. Compatible releases will retain the MP and workflow IDs and sealing key. Bear in mind that removing an MP can remove discovered objects and interrupt monitoring history. If you're moving from an unsealed version to a sealed one, plan that as a separate migration rather than a routine upgrade.
+For future compatible sealed-engine upgrades, back up the Configuration MP and local overrides, check the dependencies, then import only the newer sealed engine. Leave the existing configured XML in place; importing a pristine configuration file could overwrite membership. Preserve the engine identity, existing workflow IDs and sealing key.
 
-See the [release checklist](RELEASE-CHECKLIST.md) for outstanding validation. No sealed binary or verified compatibility matrix has been published.
+Moving from the old all-in-one 1.1.0.2 layout is a separate migration, not a routine upgrade. The four old group classes and population discoveries have been replaced with new configuration-owned IDs. Export the old MP and record group members, dynamic rules, exclusions and overrides before removing it. Follow the [migration instructions](Configuration-Guide.md#migrating-from-1102). Removing an MP may interrupt monitoring and historical performance continuity.
+
+No sealed binary or verified compatibility matrix has been published. See the [release checklist](RELEASE-CHECKLIST.md).
 
 ## A few things to bear in mind
 
