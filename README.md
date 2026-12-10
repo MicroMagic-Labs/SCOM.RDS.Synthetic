@@ -1,10 +1,10 @@
 <p align="center"><img src="assets/micromagic-logo.webp" width="192" alt="MicroMagic logo"></p>
 
-# MicroMagic | Remote Desktop Services Synthetic Monitoring
+# MicroMagic | SCOM RDS Synthetic Monitoring Management Pack
 
 > **Smarter monitoring. Less noise. More control.**
 
-Independent community management pack for System Center Operations Manager (SCOM).
+Free, open-source Remote Desktop Services (RDS) synthetic monitoring for Microsoft System Center Operations Manager (SCOM). Monitor RDP connectivity and TLS negotiation, RD Gateway and RD Web HTTPS availability, response times and certificate health from nominated watcher nodes, without performing an authenticated user sign-in.
 
 **Status:** community preview · **Source version:** 1.2.0.0
 
