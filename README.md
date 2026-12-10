@@ -110,7 +110,7 @@ If you've found any of the MicroMagic management packs useful and would like to 
 
 ## Licence
 
-Distribution and licensing pending review.
+The [MIT licence](LICENSE) is selected for MicroMagic-authored software and accompanying documentation. Public distribution remains subject to confirmation of the rights to distribute all included material. Microsoft management packs, tools and other third-party material remain subject to their respective licence terms and are not relicensed by MicroMagic.
 
 ---
 
