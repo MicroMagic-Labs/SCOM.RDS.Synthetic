@@ -71,7 +71,7 @@ foreach ($suffix in 'Watchers','SessionHosts','Gateways','WebAccess') {
 To inspect the discovered endpoint objects:
 
 ```powershell
-$prefix = 'Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring'
+$prefix = 'Windows.RemoteDesktopServices.Synthetic.Monitoring'
 foreach ($suffix in 'RdpEndpoint','GatewayEndpoint','WebEndpoint') {
     $class = Get-SCOMClass -Name "$prefix.$suffix"
     Get-SCOMClassInstance -Class $class |

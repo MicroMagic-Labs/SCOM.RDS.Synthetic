@@ -2,10 +2,10 @@
 <ManagementPack xmlns:xsd="http://www.w3.org/2001/XMLSchema" SchemaVersion="2.0" ContentReadable="true">
   <Manifest>
     <Identity>
-      <ID>MicroMagic.SCOM.RDS.Synthetic.Configuration</ID>
+      <ID>Windows.RemoteDesktopServices.Synthetic.Configuration</ID>
       <Version>1.0.0.0</Version>
     </Identity>
-    <Name>MicroMagic.SCOM.RDS.Synthetic.Configuration</Name>
+    <Name>Windows.RemoteDesktopServices.Synthetic.Configuration</Name>
     <References>
       <Reference Alias="Windows">
         <ID>Microsoft.Windows.Library</ID>
@@ -131,8 +131,8 @@
   <LanguagePacks>
     <LanguagePack ID="ENU" IsDefault="true">
       <DisplayStrings>
-        <DisplayString ElementID="MicroMagic.SCOM.RDS.Synthetic.Configuration">
-          <Name>RDS Synthetic Monitoring - Configuration</Name>
+        <DisplayString ElementID="Windows.RemoteDesktopServices.Synthetic.Configuration">
+          <Name>Remote Desktop Services Synthetic Configuration</Name>
           <Description>Editable group membership for MicroMagic RDS Synthetic Monitoring. Keep this pack unsealed and retain your configured copy.</Description>
         </DisplayString>
         <DisplayString ElementID="MicroMagic.SCOM.RDS.Synthetic.Configuration.Group.Watchers">

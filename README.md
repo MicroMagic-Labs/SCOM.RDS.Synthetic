@@ -76,8 +76,8 @@ The [operational setup guide](docs/Configuration-Guide.md) walks through members
 
 ## Source and releases
 
-- [Monitoring engine XML](src/Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring.xml) — development source (1.2.0.0), not a sealed release.
-- [Required unsealed Configuration MP](configuration/MicroMagic.SCOM.RDS.Synthetic.Configuration.xml) — import once, then maintain your own copy.
+- [Monitoring engine XML](src/Windows.RemoteDesktopServices.Synthetic.Monitoring.xml) — development source (1.2.0.0), not a sealed release.
+- [Required unsealed Configuration MP](configuration/Windows.RemoteDesktopServices.Synthetic.Configuration.xml) — import once, then maintain your own copy.
 - [Configuration guide](docs/Configuration-Guide.md) — step-by-step operational instructions.
 - [Release checklist](docs/RELEASE-CHECKLIST.md) — validation requirements.
 - [Releases](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases) — no published sealed release yet.

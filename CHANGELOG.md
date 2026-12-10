@@ -13,3 +13,7 @@ This is a structural migration from 1.1.0.2, not a validated in-place sealed upg
 ## 1.1.0.2 — previous development source
 
 Single-pack layout containing the engine and group definitions. Retained in Git history.
+
+## 2026-12-10 — Pre-release identity reset
+
+Renamed core and unsealed configuration identities and filenames. Existing workflow IDs and versions retained. Fresh installation required; sealed build and SCOM validation pending.

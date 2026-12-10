@@ -2,10 +2,10 @@
 <ManagementPack xmlns:xsd="http://www.w3.org/2001/XMLSchema" SchemaVersion="2.0" ContentReadable="true">
   <Manifest>
     <Identity>
-      <ID>Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring</ID>
+      <ID>Windows.RemoteDesktopServices.Synthetic.Monitoring</ID>
       <Version>1.2.0.0</Version>
     </Identity>
-    <Name>Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring</Name>
+    <Name>Windows.RemoteDesktopServices.Synthetic.Monitoring</Name>
     <References>
       <Reference Alias="Windows">
         <ID>Microsoft.Windows.Library</ID>
@@ -1994,7 +1994,7 @@ try {
   <LanguagePacks>
     <LanguagePack ID="ENU" IsDefault="true">
       <DisplayStrings>
-        <DisplayString ElementID="Custom.Windows.RemoteDesktopServices.Synthetic.Monitoring">
+        <DisplayString ElementID="Windows.RemoteDesktopServices.Synthetic.Monitoring">
           <Name>Remote Desktop Services Synthetic Monitoring</Name>
           <Description>Credential-free remote RDP negotiation, TLS and HTTPS checks from SCOM group-managed watcher nodes. Requires the separate unsealed RDS Synthetic Monitoring - Configuration MP.</Description>
         </DisplayString>
