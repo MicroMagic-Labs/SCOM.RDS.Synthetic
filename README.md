@@ -6,7 +6,7 @@
 
 Independent community management pack for System Center Operations Manager (SCOM).
 
-**Status:** pre-release development · **Source version:** 1.2.0.0
+**Status:** community preview · **Source version:** 1.2.0.0
 
 ## Why this management pack exists
 
@@ -41,14 +41,14 @@ The monitoring engine and the groups now live in separate packs. That means you 
 
 | Pack | Version | How it is used |
 | --- | --- | --- |
-| Remote Desktop Services Synthetic Monitoring | 1.2.0.0 | Monitoring engine; intended to be sealed (.mp) |
+| Remote Desktop Services Synthetic Monitoring | 1.2.0.0 | Monitoring engine; sealed (.mp) |
 | RDS Synthetic Monitoring - Configuration | 1.0.0.0 | Required, editable group configuration (.xml); **keep unsealed** |
 
 The engine finds the four configuration groups by their internal class IDs using the SCOM SDK. It deliberately has no manifest reference to the unsealed pack. Creating new groups with matching display names will not work. Import the supplied configuration XML rather than creating the groups manually.
 
 ## Getting started
 
-1. Import the native RDS prerequisites and allow role discovery to complete. Import the supplied unsealed Configuration MP first, followed by the monitoring engine. For development testing, the engine source XML can be used; the sealed binary is not yet available. Never import both forms of the same engine into the same management group.
+1. Import the native RDS prerequisites and allow role discovery to complete. Import the supplied unsealed Configuration MP first, followed by the monitoring engine. Use the sealed engine from the preview ZIP.
 2. In the SCOM console, open **Authoring > Groups** and locate the four supplied groups. Right-click a group, choose **Properties**, and use **Explicit Members** to add individual objects or **Dynamic Members** to review the membership rules. Use **Excluded Members** to narrow coverage. Save changes in the existing Configuration MP; do not create a second group with the same name.
 3. Configure the destination groups before adding watchers. They start with all discovered native RDS roles, so narrow them if you only want a subset.
 4. Add one suitable watcher to begin with. It needs network access to the chosen endpoints. Configure the **RDS Synthetic Central SDK Read Account** Run As profile if required, with SDK read access to groups, roles and agent inventory, distributed only to eligible management servers.
@@ -79,10 +79,9 @@ The [operational setup guide](docs/Configuration-Guide.md) walks through members
 - [Monitoring engine XML](src/Windows.RemoteDesktopServices.Synthetic.Monitoring.xml) — development source (1.2.0.0), not a sealed release.
 - [Required unsealed Configuration MP](configuration/Windows.RemoteDesktopServices.Synthetic.Configuration.xml) — import once, then maintain your own copy.
 - [Configuration guide](docs/Configuration-Guide.md) — step-by-step operational instructions.
-- [Release checklist](docs/RELEASE-CHECKLIST.md) — validation requirements.
-- [Releases](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases) — no published sealed release yet.
+- [Releases](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases) — sealed community preview downloads and SHA-256 checksums.
 
-The plan is to distribute the sealed monitoring engine alongside the required unsealed Configuration MP. Keep your configured copy between engine upgrades. If you already use version 1.1.0.2, follow the migration instructions in the configuration guide before moving to the new layout. For now, this is development source: compatibility and upgrade checks are still outstanding, and there is no supported production release.
+Obtain the prerequisites listed in the administration guide from their original publishers. The preview ZIP contains the sealed MicroMagic pack, the required unsealed Configuration MP, its guide, release notes, MIT licence and checksums. Keep your configured copy during compatible engine upgrades. Follow the migration instructions in the configuration guide if you use 1.1.0.2. Test the preview in a development management group before rolling it out.
 
 ## Limitations
 
@@ -91,10 +90,6 @@ An expected HTTP response doesn't necessarily mean someone can sign in or launch
 ## Feedback
 
 Found a bug, spotted something that could be better, or have an idea for a useful addition? We'd love to hear from you. Open a GitHub issue with the MP version, SCOM version and update rollup, target OS, effective workflow configuration, and what you expected versus what actually happened. Please sanitise diagnostics before sharing them and leave out identifying information and secrets.
-
-## Support MicroMagic
-
-If you've found any of the MicroMagic management packs useful and would like to support their continued development, you're more than welcome to [buy me a coffee (or a beer)](https://buymeacoffee.com/micromagic).
 
 ## Disclaimer
 
@@ -110,7 +105,7 @@ If you've found any of the MicroMagic management packs useful and would like to 
 
 ## Licence
 
-The [MIT licence](LICENSE) is selected for MicroMagic-authored software and accompanying documentation. Public distribution remains subject to confirmation of the rights to distribute all included material. Microsoft management packs, tools and other third-party material remain subject to their respective licence terms and are not relicensed by MicroMagic.
+The [MIT licence](LICENSE) covers MicroMagic-authored software and accompanying documentation. Obtain Microsoft management packs and other prerequisites separately under the terms of their original publishers.
 
 ---
 

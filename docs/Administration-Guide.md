@@ -1,6 +1,6 @@
 # Remote Desktop Services Synthetic Monitoring — administration guide
 
-**MicroMagic | Source version 1.2.0.0 | Pre-release**
+**MicroMagic | Source version 1.2.0.0 | Community preview**
 
 ## Why this management pack exists
 
@@ -35,14 +35,14 @@ The monitoring engine and the groups now live in separate packs. That means you 
 
 | Pack | Version | How it is used |
 | --- | --- | --- |
-| Remote Desktop Services Synthetic Monitoring | 1.2.0.0 | Monitoring engine; intended to be sealed (.mp) |
+| Remote Desktop Services Synthetic Monitoring | 1.2.0.0 | Monitoring engine; sealed (.mp) |
 | RDS Synthetic Monitoring - Configuration | 1.0.0.0 | Required, editable group configuration (.xml); **keep unsealed** |
 
 The engine finds the four configuration groups by their internal class IDs using the SCOM SDK. It deliberately has no manifest reference to the unsealed pack. Creating new groups with matching display names will not work. Import the supplied configuration XML rather than creating the groups manually.
 
 ## Getting started
 
-1. Import the native RDS prerequisites and allow role discovery to complete. Import the supplied unsealed Configuration MP first, followed by the monitoring engine. For development testing, the engine source XML can be used; the sealed binary is not yet available. Never import both forms of the same engine into the same management group.
+1. Import the native RDS prerequisites and allow role discovery to complete. Import the supplied unsealed Configuration MP first, followed by the monitoring engine. Use the sealed engine from the preview ZIP.
 2. In the SCOM console, open **Authoring > Groups** and locate the four supplied groups. Right-click a group, choose **Properties**, and use **Explicit Members** to add individual objects or **Dynamic Members** to review the membership rules. Use **Excluded Members** to narrow coverage. Save changes in the existing Configuration MP; do not create a second group with the same name.
 3. Configure the destination groups before adding watchers. They start with all discovered native RDS roles, so narrow them if you only want a subset.
 4. Add one suitable watcher to begin with. It needs network access to the chosen endpoints. Configure the **RDS Synthetic Central SDK Read Account** Run As profile if required, with SDK read access to groups, roles and agent inventory, distributed only to eligible management servers.
