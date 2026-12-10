@@ -110,7 +110,7 @@ If you need to roll back, remove the new engine and configuration after backing 
 
 ## Future compatible engine upgrades
 
-Keep your configured XML unsealed and keep it in place. Export a backup, then upgrade only the engine using the same MP ID, sealing key and compatible workflow IDs. Do not routinely reimport the blank configuration template. If a future configuration schema change is needed, follow the specific migration notes for that release.
+Keep your configured XML unsealed and installed. Upgrade only the engine using the same MP ID, sealing key and compatible workflow IDs. No export or reimport of the existing configuration or override MPs is required for a compatible upgrade. Do not routinely reimport the blank configuration template. If a future configuration schema change is needed, follow the specific migration notes for that release.
 
 ## References
 
