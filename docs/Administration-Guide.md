@@ -199,7 +199,7 @@ Custom parameter declarations and literal workflow defaults. Target-derived valu
 
 ## Upgrades and removal
 
-For future compatible sealed-engine upgrades, back up the Configuration MP and local overrides, check the dependencies, then import only the newer sealed engine. Leave the existing configured XML in place; importing a pristine configuration file could overwrite membership. Preserve the engine identity, existing workflow IDs and sealing key.
+For compatible sealed-engine upgrades, check dependencies and import only the newer sealed engine. Keep the existing unsealed Configuration MP and local override MPs installed; no export or reimport is required. Leave the existing configured XML in place; importing a pristine configuration file could overwrite membership. Preserve the engine identity, existing workflow IDs and sealing key.
 
 Moving from the old all-in-one 1.1.0.2 layout is a separate migration, not a routine upgrade. The four old group classes and population discoveries have been replaced with new configuration-owned IDs. Export the old MP and record group members, dynamic rules, exclusions and overrides before removing it. Follow the [migration instructions](Configuration-Guide.md#migrating-from-1102). Removing an MP may interrupt monitoring and historical performance continuity.
 
@@ -213,7 +213,7 @@ An expected HTTP response doesn't necessarily mean someone can sign in or launch
 
 MicroMagic is a community project, shared in the hope that it makes life a little easier for other SCOM administrators. It is independently developed and is not an official Microsoft product or endorsed or supported by Microsoft.
 
-The software and documentation are provided as-is, without warranties or guarantees of accuracy, reliability, fitness for a particular purpose or uninterrupted operation. Use them at your own risk. Please review the code and configuration, back up your overrides and test in a safe, non-production environment before deploying to production.
+The software and documentation are provided as-is, without warranties or guarantees of accuracy, reliability, fitness for a particular purpose or uninterrupted operation. Use them at your own risk. Please review the code and configuration, maintain routine backups and test in a safe, non-production environment before deploying to production.
 
 To the extent permitted by applicable law, MicroMagic and contributors accept no liability for loss, damage, downtime, missed alerts or other consequences arising from use of, or inability to use, the software or documentation. Nothing in this notice excludes liability that cannot lawfully be excluded. Community support is best-effort; there is no guaranteed response time or commitment to ongoing maintenance.
 
