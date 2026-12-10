@@ -115,3 +115,9 @@ Distribution and licensing pending review.
 ---
 
 **MicroMagic** · Independently developed community software; not an official Microsoft product.
+
+<!-- micromagic-illustrated-guide -->
+## Illustrated administration guide
+
+- [PDF guide](docs/MicroMagic_RDS_Synthetic_1.2.0.0.pdf)
+- [Editable Word guide](docs/MicroMagic_RDS_Synthetic_1.2.0.0.docx)
