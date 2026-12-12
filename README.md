@@ -8,6 +8,8 @@ Free Remote Desktop Services (RDS) synthetic monitoring for Microsoft System Cen
 
 **[⬇ Download the sealed management pack and PDF guide (ZIP)](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases/download/v1.2.0.0-preview/Windows.RemoteDesktopServices.Synthetic.Monitoring-1.2.0.0-community-preview.zip)** Includes the required unsealed configuration XML.
 
+[Download the sealed management pack only (.mp)](https://raw.githubusercontent.com/MicroMagic-Labs/SCOM.RDS.Synthetic/main/Windows.RemoteDesktopServices.Synthetic.Monitoring.mp) · [Required configuration XML](Windows.RemoteDesktopServices.Synthetic.Configuration.xml) — import the configuration first on a new installation.
+
 **Status:** community preview · **Release version:** 1.2.0.0
 
 ## Why this management pack exists
