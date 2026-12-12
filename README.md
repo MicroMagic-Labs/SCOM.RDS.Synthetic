@@ -24,6 +24,26 @@ The three RDP stage monitors (TCP, negotiation and TLS) are enabled, but their a
 
 By default, availability monitors require three failed samples, and certificate warnings and critical states use 30 and 7 days remaining. This is a connectivity check, not a complete authenticated RDP session, gateway tunnel or application launch.
 
+## Screenshots and monitoring examples
+
+### Finding the RDS views
+
+In **Monitoring**, expand **RDS Synthetic Monitoring**. Open a state view to check endpoint or watcher health, or a performance view to see how timings change over time.
+
+<img src="assets/screenshots/monitoring-views.png" width="289" alt="SCOM navigation tree showing RD Gateway, RD Web Access, RDP and watcher views">
+
+### RD Web Access HTTPS performance
+
+The yellow line shows HTTPS response time in milliseconds. It peaks at about 215 ms at 17:20. The blue line uses the same axis but measures days until the certificate expires.
+
+![RD Web Access HTTPS response time, total transaction time, transaction success and certificate days remaining](assets/screenshots/rd-web-https.png)
+
+### RDP synthetic performance
+
+Compare the total transaction time in red with the TLS handshake time in blue. At 17:50, the transaction took about 34 ms, including about 9 ms for the TLS handshake.
+
+![RDP synthetic transaction timings and success over a 55-minute period](assets/screenshots/rdp-synthetic.png)
+
 ## Default monitoring configuration
 
 | Workflow type | Total | Enabled in source |
