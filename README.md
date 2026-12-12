@@ -6,6 +6,8 @@
 
 Free, open-source Remote Desktop Services (RDS) synthetic monitoring for Microsoft System Center Operations Manager (SCOM). Monitor RDP connectivity and TLS negotiation, RD Gateway and RD Web HTTPS availability, response times and certificate health from nominated watcher nodes, without performing an authenticated user sign-in.
 
+**[⬇ Download the sealed management pack and PDF guide (ZIP)](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases/download/v1.2.0.0-preview/Windows.RemoteDesktopServices.Synthetic.Monitoring-1.2.0.0-community-preview.zip)** Includes the required unsealed configuration XML.
+
 **Status:** community preview · **Source version:** 1.2.0.0
 
 ## Why this management pack exists
