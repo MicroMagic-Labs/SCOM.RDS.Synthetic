@@ -4,11 +4,11 @@
 
 > **Smarter monitoring. Less noise. More control.**
 
-Free, open-source Remote Desktop Services (RDS) synthetic monitoring for Microsoft System Center Operations Manager (SCOM). Monitor RDP connectivity and TLS negotiation, RD Gateway and RD Web HTTPS availability, response times and certificate health from nominated watcher nodes, without performing an authenticated user sign-in.
+Free Remote Desktop Services (RDS) synthetic monitoring for Microsoft System Center Operations Manager (SCOM). Monitor RDP connectivity and TLS negotiation, RD Gateway and RD Web HTTPS availability, response times and certificate health from nominated watcher nodes, without performing an authenticated user sign-in.
 
 **[⬇ Download the sealed management pack and PDF guide (ZIP)](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases/download/v1.2.0.0-preview/Windows.RemoteDesktopServices.Synthetic.Monitoring-1.2.0.0-community-preview.zip)** Includes the required unsealed configuration XML.
 
-**Status:** community preview · **Source version:** 1.2.0.0
+**Status:** community preview · **Release version:** 1.2.0.0
 
 ## Why this management pack exists
 
@@ -48,7 +48,7 @@ Compare the total transaction time in red with the TLS handshake time in blue. A
 
 ## Default monitoring configuration
 
-| Workflow type | Total | Enabled in source |
+| Workflow type | Total | Enabled by default |
 | --- | --- | --- |
 | Rules | 14 | 14 |
 | Unit monitors | 12 | 12 |
@@ -94,12 +94,11 @@ An empty watcher group is intentional: no transactions are created. Once you add
 
 You can override destination, port, URL and expected status where appropriate. In a sealed deployment, keep overrides for the engine in a local unsealed override pack. If an override needs to target one of the unsealed configuration groups, save it in that same Configuration MP rather than referencing it from another unsealed MP. For workflow tuning, prefer endpoint class or instance overrides where appropriate.
 
-The [operational setup guide](#configuration-guide) walks through membership, validation, upgrades and troubleshooting. The [administration guide (PDF)](docs/MicroMagic_RDS_Synthetic_1.2.0.0.pdf) covers workflow details and overrides.
+The [operational setup guide](#configuration-guide) walks through membership, validation, upgrades and troubleshooting. The [administration guide (PDF)](MicroMagic_RDS_Synthetic_1.2.0.0.pdf) covers workflow details and overrides.
 
-## Source and releases
+## Downloads and releases
 
-- [Monitoring engine XML](src/Windows.RemoteDesktopServices.Synthetic.Monitoring.xml) — development source (1.2.0.0), not a sealed release.
-- [Required unsealed Configuration MP](configuration/Windows.RemoteDesktopServices.Synthetic.Configuration.xml) — import once, then maintain your own copy.
+- [Required unsealed Configuration MP](Windows.RemoteDesktopServices.Synthetic.Configuration.xml) — import once, then maintain your own copy.
 - [Releases](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases) — sealed community preview downloads and SHA-256 checksums.
 
 Obtain the prerequisites listed in the administration guide from their original publishers. The preview ZIP contains the sealed MicroMagic pack, the required unsealed Configuration MP, its guide, release notes, MIT licence and checksums. Keep your configured copy during compatible engine upgrades. Follow the migration instructions in the configuration guide if you use 1.1.0.2. Test the preview in a development management group before rolling it out.
