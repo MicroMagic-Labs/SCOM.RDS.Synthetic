@@ -6,11 +6,11 @@
 
 Free Remote Desktop Services (RDS) synthetic monitoring for Microsoft System Center Operations Manager (SCOM). Monitor RDP connectivity and TLS negotiation, RD Gateway and RD Web HTTPS availability, response times and certificate health from nominated watcher nodes, without performing an authenticated user sign-in.
 
-**[⬇ Download the sealed management pack and PDF guide (ZIP)](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases/download/v1.2.0.0-preview/Windows.RemoteDesktopServices.Synthetic.Monitoring-1.2.0.0-community-preview.zip)** Includes the required unsealed configuration XML.
+**[⬇ Download the sealed management pack and PDF guide (ZIP)](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases/download/v1.2.0.0/Windows.RemoteDesktopServices.Synthetic.Monitoring-1.2.0.0.zip)** Includes the required unsealed configuration XML.
 
 [Download the sealed management pack only (.mp)](https://raw.githubusercontent.com/MicroMagic-Labs/SCOM.RDS.Synthetic/main/Windows.RemoteDesktopServices.Synthetic.Monitoring.mp) · [Required configuration XML](Windows.RemoteDesktopServices.Synthetic.Configuration.xml) — import the configuration first on a new installation.
 
-**Status:** community preview · **Release version:** 1.2.0.0
+**Release version:** 1.2.0.0
 
 ## Why this management pack exists
 
@@ -48,6 +48,14 @@ Compare the total transaction time in red with the TLS handshake time in blue. A
 
 ![RDP synthetic transaction timings and success over a 55-minute period](https://raw.githubusercontent.com/MicroMagic-Labs/SCOM.RDS.Synthetic/2eccba563b0fcb877668cf2679a068da0faf7199/assets/screenshots/rdp-synthetic.png)
 
+## Changelog
+
+| Version | Date | Change type | What changed |
+| --- | --- | --- | --- |
+| 1.2.0.0 | 10 Dec 2026 | Sealed release | Published the sealed monitoring engine with a separate, editable configuration pack (1.0.0.0). Import the configuration first. |
+| 1.2.0.0 | 9 Dec 2026 | Discovery | Moved four groups into the configuration pack. Discovery now distinguishes a missing group from an intentionally empty watcher group. |
+| 1.1.0.2 | 9 Dec 2026 | Earlier design | One unsealed pack held both the probes and the groups. Moving to the two-pack design requires migration. |
+
 ## Default monitoring configuration
 
 | Workflow type | Total | Enabled by default |
@@ -72,7 +80,7 @@ The engine finds the four configuration groups by their internal class IDs using
 
 ## Getting started
 
-1. Import the native RDS prerequisites and allow role discovery to complete. Import the supplied unsealed Configuration MP first, followed by the monitoring engine. Use the sealed engine from the preview ZIP.
+1. Import the native RDS prerequisites and allow role discovery to complete. Import the supplied unsealed Configuration MP first, followed by the monitoring engine. Use the sealed engine from the release ZIP.
 2. In the SCOM console, open **Authoring > Groups** and locate the four supplied groups. Right-click a group, choose **Properties**, and use **Explicit Members** to add individual objects or **Dynamic Members** to review the membership rules. Use **Excluded Members** to narrow coverage. Save changes in the existing Configuration MP; do not create a second group with the same name.
 3. Configure the destination groups before adding watchers. They start with all discovered native RDS roles, so narrow them if you only want a subset.
 4. Add one suitable watcher to begin with. It needs network access to the chosen endpoints. Configure the **RDS Synthetic Central SDK Read Account** Run As profile if required, with SDK read access to groups, roles and agent inventory, distributed only to eligible management servers.
@@ -101,16 +109,16 @@ The [operational setup guide](#configuration-guide) walks through membership, va
 ## Downloads and releases
 
 - [Required unsealed Configuration MP](Windows.RemoteDesktopServices.Synthetic.Configuration.xml) — import once, then maintain your own copy.
-- [Releases](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases) — sealed community preview downloads and SHA-256 checksums.
+- [Releases](https://github.com/MicroMagic-Labs/SCOM.RDS.Synthetic/releases) — sealed management packs and SHA-256 checksums.
 
-Obtain the prerequisites listed in the administration guide from their original publishers. The preview ZIP contains the sealed MicroMagic pack, the required unsealed Configuration MP, its guide, release notes, MIT licence and checksums. Keep your configured copy during compatible engine upgrades. Follow the migration instructions in the configuration guide if you use 1.1.0.2. Test the preview in a development management group before rolling it out.
+Obtain the prerequisites listed in the administration guide from their original publishers. The release ZIP contains the sealed MicroMagic pack, the required unsealed Configuration MP, its guide, release notes, MIT licence and checksums. Keep your configured copy during compatible engine upgrades. Follow the migration instructions in the configuration guide if you use 1.1.0.2. Test the pack in a development management group before rolling it out.
 
 ## Configuration guide
 
 <details>
 <summary>Setup, validation, troubleshooting and migration</summary>
 
-**MicroMagic | Monitoring engine 1.2.0.0 | Configuration MP 1.0.0.0 | Community preview**
+**MicroMagic | Monitoring engine 1.2.0.0 | Configuration MP 1.0.0.0**
 
 > Smarter monitoring. Less noise. More control.
 
@@ -129,7 +137,7 @@ The engine finds the four configuration groups by their internal class IDs using
 
 ### Getting started
 
-1. Import the native RDS prerequisites and allow role discovery to complete. Import the supplied unsealed Configuration MP first, followed by the monitoring engine. Use the sealed engine from the preview ZIP.
+1. Import the native RDS prerequisites and allow role discovery to complete. Import the supplied unsealed Configuration MP first, followed by the monitoring engine. Use the sealed engine from the release ZIP.
 2. In the SCOM console, open **Authoring > Groups** and locate the four supplied groups. Right-click a group, choose **Properties**, and use **Explicit Members** to add individual objects or **Dynamic Members** to review the membership rules. Use **Excluded Members** to narrow coverage. Save changes in the existing Configuration MP; do not create a second group with the same name.
 3. Configure the destination groups before adding watchers. They start with all discovered native RDS roles, so narrow them if you only want a subset.
 4. Add one suitable watcher to begin with. It needs network access to the chosen endpoints. Configure the **RDS Synthetic Central SDK Read Account** Run As profile if required, with SDK read access to groups, roles and agent inventory, distributed only to eligible management servers.
@@ -230,7 +238,7 @@ Keep your configured XML unsealed and installed. Upgrade only the engine using t
 
 ### A note before you deploy
 
-This is a development candidate. Clean imports, sealed deployment, SDK execution, group editing and upgrade behaviour must still be validated in SCOM. See the [project disclaimer](#disclaimer).
+Before deployment, check group membership, discovery and probe results in a development management group. See the [project disclaimer](#disclaimer).
 
 </details>
 
