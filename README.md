@@ -250,6 +250,8 @@ An expected HTTP response doesn't necessarily mean someone can sign in or launch
 
 Found a bug, spotted something that could be better, or have an idea for a useful addition? We'd love to hear from you. Open a GitHub issue with the MP version, SCOM version and update rollup, target OS, effective workflow configuration, and what you expected versus what actually happened. Please sanitise diagnostics before sharing them and leave out identifying information and secrets.
 
+☕ If these free management packs have helped you, you can [buy me a coffee](https://buymeacoffee.com/micromagic) to support continued development.
+
 ## Disclaimer
 
 **No warranties.** This software and accompanying documentation are provided "as is" and "as available", without warranty, representation or condition of any kind, whether express, implied or statutory. To the fullest extent permitted by applicable law, all implied warranties and conditions, including merchantability, satisfactory quality, fitness for a particular purpose, non-infringement and accuracy, are excluded.
